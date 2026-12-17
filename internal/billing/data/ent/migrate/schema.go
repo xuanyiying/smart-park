@@ -8,6 +8,60 @@ import (
 )
 
 var (
+	// BillingAuditLogsColumns holds the columns for the "billing_audit_logs" table.
+	BillingAuditLogsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "tenant_id", Type: field.TypeUUID},
+		{Name: "lot_id", Type: field.TypeUUID},
+		{Name: "record_id", Type: field.TypeString, Size: 128},
+		{Name: "plate_number", Type: field.TypeString, Size: 32},
+		{Name: "vehicle_type", Type: field.TypeString, Size: 32},
+		{Name: "entry_time", Type: field.TypeInt64},
+		{Name: "exit_time", Type: field.TypeInt64},
+		{Name: "base_amount", Type: field.TypeInt64},
+		{Name: "discount_amount", Type: field.TypeInt64},
+		{Name: "final_amount", Type: field.TypeInt64},
+		{Name: "details_json", Type: field.TypeString, Size: 2147483647},
+		{Name: "rule_snapshot_json", Type: field.TypeString, Size: 2147483647},
+		{Name: "input_json", Type: field.TypeString, Size: 2147483647},
+		{Name: "sequence", Type: field.TypeInt64},
+		{Name: "prev_hash", Type: field.TypeString, Size: 64},
+		{Name: "hash", Type: field.TypeString, Size: 64},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// BillingAuditLogsTable holds the schema information for the "billing_audit_logs" table.
+	BillingAuditLogsTable = &schema.Table{
+		Name:       "billing_audit_logs",
+		Columns:    BillingAuditLogsColumns,
+		PrimaryKey: []*schema.Column{BillingAuditLogsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "billingauditlog_tenant_id",
+				Unique:  false,
+				Columns: []*schema.Column{BillingAuditLogsColumns[1]},
+			},
+			{
+				Name:    "idx_billing_audit_tenant_record",
+				Unique:  false,
+				Columns: []*schema.Column{BillingAuditLogsColumns[1], BillingAuditLogsColumns[3]},
+			},
+			{
+				Name:    "idx_billing_audit_chain",
+				Unique:  true,
+				Columns: []*schema.Column{BillingAuditLogsColumns[1], BillingAuditLogsColumns[2], BillingAuditLogsColumns[14]},
+			},
+			{
+				Name:    "idx_billing_audit_plate_time",
+				Unique:  false,
+				Columns: []*schema.Column{BillingAuditLogsColumns[1], BillingAuditLogsColumns[4], BillingAuditLogsColumns[17]},
+			},
+			{
+				Name:    "idx_billing_audit_lot_time",
+				Unique:  false,
+				Columns: []*schema.Column{BillingAuditLogsColumns[1], BillingAuditLogsColumns[2], BillingAuditLogsColumns[17]},
+			},
+		},
+	}
 	// BillingRulesColumns holds the columns for the "billing_rules" table.
 	BillingRulesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -48,6 +102,7 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		BillingAuditLogsTable,
 		BillingRulesTable,
 	}
 )

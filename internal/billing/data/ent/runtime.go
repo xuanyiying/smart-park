@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingauditlog"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingrule"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/schema"
 )
@@ -14,6 +15,68 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	billingauditlogFields := schema.BillingAuditLog{}.Fields()
+	_ = billingauditlogFields
+	// billingauditlogDescRecordID is the schema descriptor for record_id field.
+	billingauditlogDescRecordID := billingauditlogFields[3].Descriptor()
+	// billingauditlog.RecordIDValidator is a validator for the "record_id" field. It is called by the builders before save.
+	billingauditlog.RecordIDValidator = func() func(string) error {
+		validators := billingauditlogDescRecordID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(record_id string) error {
+			for _, fn := range fns {
+				if err := fn(record_id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// billingauditlogDescPlateNumber is the schema descriptor for plate_number field.
+	billingauditlogDescPlateNumber := billingauditlogFields[4].Descriptor()
+	// billingauditlog.PlateNumberValidator is a validator for the "plate_number" field. It is called by the builders before save.
+	billingauditlog.PlateNumberValidator = func() func(string) error {
+		validators := billingauditlogDescPlateNumber.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(plate_number string) error {
+			for _, fn := range fns {
+				if err := fn(plate_number); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// billingauditlogDescVehicleType is the schema descriptor for vehicle_type field.
+	billingauditlogDescVehicleType := billingauditlogFields[5].Descriptor()
+	// billingauditlog.VehicleTypeValidator is a validator for the "vehicle_type" field. It is called by the builders before save.
+	billingauditlog.VehicleTypeValidator = billingauditlogDescVehicleType.Validators[0].(func(string) error)
+	// billingauditlogDescSequence is the schema descriptor for sequence field.
+	billingauditlogDescSequence := billingauditlogFields[14].Descriptor()
+	// billingauditlog.SequenceValidator is a validator for the "sequence" field. It is called by the builders before save.
+	billingauditlog.SequenceValidator = billingauditlogDescSequence.Validators[0].(func(int64) error)
+	// billingauditlogDescPrevHash is the schema descriptor for prev_hash field.
+	billingauditlogDescPrevHash := billingauditlogFields[15].Descriptor()
+	// billingauditlog.PrevHashValidator is a validator for the "prev_hash" field. It is called by the builders before save.
+	billingauditlog.PrevHashValidator = billingauditlogDescPrevHash.Validators[0].(func(string) error)
+	// billingauditlogDescHash is the schema descriptor for hash field.
+	billingauditlogDescHash := billingauditlogFields[16].Descriptor()
+	// billingauditlog.HashValidator is a validator for the "hash" field. It is called by the builders before save.
+	billingauditlog.HashValidator = billingauditlogDescHash.Validators[0].(func(string) error)
+	// billingauditlogDescCreatedAt is the schema descriptor for created_at field.
+	billingauditlogDescCreatedAt := billingauditlogFields[17].Descriptor()
+	// billingauditlog.DefaultCreatedAt holds the default value on creation for the created_at field.
+	billingauditlog.DefaultCreatedAt = billingauditlogDescCreatedAt.Default.(func() time.Time)
+	// billingauditlogDescID is the schema descriptor for id field.
+	billingauditlogDescID := billingauditlogFields[0].Descriptor()
+	// billingauditlog.DefaultID holds the default value on creation for the id field.
+	billingauditlog.DefaultID = billingauditlogDescID.Default.(func() uuid.UUID)
 	billingruleFields := schema.BillingRule{}.Fields()
 	_ = billingruleFields
 	// billingruleDescRuleName is the schema descriptor for rule_name field.

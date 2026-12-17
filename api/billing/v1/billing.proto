@@ -46,6 +46,29 @@ service BillingService {
       body: "*"
     };
   }
+
+  // GetBillDetail returns the full, immutable audit records for a parking
+  // record id, newest first. Each record carries its own fee breakdown and
+  // rule snapshot, so a past charge stays explainable after rules change.
+  rpc GetBillDetail (GetBillDetailRequest) returns (GetBillDetailResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/billing/audits/detail"
+    };
+  }
+
+  // ListAuditLogs returns a filtered, paginated view of the audit log.
+  rpc ListAuditLogs (ListAuditLogsRequest) returns (ListAuditLogsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/admin/billing/audits"
+    };
+  }
+
+  // VerifyAuditChain checks the tamper-evident hash chain for a parking lot.
+  rpc VerifyAuditChain (VerifyAuditChainRequest) returns (VerifyAuditChainResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/admin/billing/audits/verify"
+    };
+  }
 }
 
 message CalculateFeeRequest {
@@ -55,6 +78,10 @@ message CalculateFeeRequest {
   int64 entryTime = 4;
   int64 exitTime = 5;
   string vehicleType = 6;
+  // tenantId scopes the audit record to the owning tenant. Internal gRPC
+  // callers (e.g. vehicle exit) must set it from their authenticated context;
+  // when empty the billing service falls back to its own context.
+  string tenantId = 7;
 }
 
 message CalculateFeeResponse {
@@ -70,6 +97,9 @@ message BillData {
   int64 discountAmount = 3;
   int64 finalAmount = 4;
   repeated AppliedRule appliedRules = 5;
+  // feeDetails is the human-readable, step-by-step calculation breakdown that
+  // makes the bill explainable to operators and disputing drivers.
+  repeated FeeDetail feeDetails = 6;
 }
 
 message AppliedRule {
@@ -77,6 +107,109 @@ message AppliedRule {
   string ruleName = 2;
   // Contribution of this rule, in cents (分).
   int64 amount = 3;
+}
+
+// FeeDetail is one step of a fee calculation, in cents (分).
+message FeeDetail {
+  int32 step = 1;
+  // kind: base | rule | discount | exemption | cap | monthly_exempt | final
+  string kind = 2;
+  string ruleId = 3;
+  string ruleName = 4;
+  string ruleType = 5;
+  string description = 6; // human-readable explanation
+  string condition = 7;   // rule condition snapshot (JSON)
+  string actions = 8;     // rule action snapshot (JSON)
+  int64 amount = 9;       // signed contribution, cents
+  int64 runningBase = 10; // base so far, cents
+  int64 runningDisc = 11; // discount so far, cents
+}
+
+// RuleSnapshot is the exact rule configuration evaluated at calculation time.
+message RuleSnapshot {
+  string ruleId = 1;
+  string ruleName = 2;
+  string ruleType = 3;
+  int32 priority = 4;
+  string conditions = 5;
+  string actions = 6;
+  bool matched = 7;
+}
+
+// AuditRecord is one immutable, hash-chained fee calculation record.
+message AuditRecord {
+  string id = 1;
+  string tenantId = 2;
+  string lotId = 3;
+  string recordId = 4;
+  string plateNumber = 5;
+  string vehicleType = 6;
+  int64 entryTime = 7; // unix seconds
+  int64 exitTime = 8;  // unix seconds
+  int64 baseAmount = 9;
+  int64 discountAmount = 10;
+  int64 finalAmount = 11;
+  // details is the parsed fee breakdown decoded from details_json.
+  repeated FeeDetail details = 12;
+  // ruleSnapshots is the parsed rule snapshot decoded from rule_snapshot_json.
+  repeated RuleSnapshot ruleSnapshots = 13;
+  string inputJson = 14;   // frozen calculation input snapshot (JSON)
+  int64 sequence = 15;     // monotonic per-lot sequence, starts at 1
+  string prevHash = 16;
+  string hash = 17;
+  string createdAt = 18; // RFC3339
+}
+
+message GetBillDetailRequest {
+  string recordId = 1;
+  // tenantId is optional; when empty it is taken from the authenticated context.
+  string tenantId = 2;
+}
+
+message GetBillDetailResponse {
+  int32 code = 1;
+  string message = 2;
+  repeated AuditRecord data = 3;
+}
+
+message ListAuditLogsRequest {
+  string tenantId = 1; // optional; from context when empty
+  string lotId = 2;    // optional filter
+  string plateNumber = 3; // optional filter
+  string recordId = 4;    // optional filter
+  int64 from = 5;         // optional unix-seconds lower bound (created_at)
+  int64 to = 6;           // optional unix-seconds upper bound
+  int32 page = 7;
+  int32 pageSize = 8;
+}
+
+message ListAuditLogsResponse {
+  int32 code = 1;
+  string message = 2;
+  repeated AuditRecord data = 3;
+  int64 total = 4;
+  int32 page = 5;
+  int32 pageSize = 6;
+}
+
+message VerifyAuditChainRequest {
+  string tenantId = 1; // optional; from context when empty
+  string lotId = 2;
+}
+
+message VerifyAuditChainResponse {
+  int32 code = 1;
+  string message = 2;
+  ChainVerification data = 3;
+}
+
+message ChainVerification {
+  string lotId = 1;
+  int32 total = 2;
+  bool valid = 3;
+  // brokenAt is the 1-based record position where verification failed; 0 if valid.
+  int32 brokenAt = 4;
+  string reason = 5;
 }
 
 message CreateBillingRuleRequest {

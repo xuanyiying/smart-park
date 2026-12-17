@@ -10,8 +10,10 @@ import (
 	"github.com/go-kratos/kratos/v2/log"
 	"github.com/go-kratos/kratos/v2/transport/grpc"
 	"github.com/go-kratos/kratos/v2/transport/http"
+	"github.com/go-redis/redis/v8"
 	"github.com/google/uuid"
 	"github.com/xuanyiying/smart-park/pkg/database"
+	"github.com/xuanyiying/smart-park/pkg/lock"
 
 	v1 "github.com/xuanyiying/smart-park/api/billing/v1"
 	"github.com/xuanyiying/smart-park/internal/billing/biz"
@@ -118,6 +120,25 @@ func main() {
 
 	// Initialize repositories
 	billingRepo := data.NewBillingRuleRepo(dataLayer)
+	auditRepo := data.NewAuditLogRepo(dataLayer)
+
+	// Redis-backed distributed lock serializes the per-lot audit hash chain.
+	// A Redis outage degrades gracefully: auditing is disabled rather than
+	// blocking fee calculation at the exit gate.
+	var auditLock lock.LockRepo
+	redisClient := redis.NewClient(&redis.Options{
+		Addr:     cfg.Redis.Addr,
+		Password: cfg.Redis.Password,
+		DB:       cfg.Redis.DB,
+	})
+	if err := redisClient.Ping(context.Background()).Err(); err != nil {
+		logHelper.Warnf("failed to connect Redis: audit hash chain will be disabled: %v", err)
+		redisClient.Close()
+	} else {
+		auditLock = lock.NewRedisLockRepo(redisClient, logger, "smart-park:billing")
+		defer redisClient.Close()
+		logHelper.Info("redis client connected; audit hash chain enabled")
+	}
 
 	// Seed billing rules for the configured parking lot, if any.
 	//
@@ -142,8 +163,15 @@ func main() {
 		}
 	}
 
-	// Initialize business logic
-	billingUseCase := biz.NewBillingUseCase(billingRepo, logger, cfg.Holidays)
+	// Initialize business logic. Auditing is enabled only when Redis is
+	// reachable (auditLock != nil); WithAudit otherwise leaves it disabled so
+	// the core fee engine keeps working without infrastructure.
+	billingUseCase := biz.NewBillingUseCase(
+		billingRepo,
+		logger,
+		cfg.Holidays,
+		biz.WithAudit(auditRepo, auditLock),
+	)
 
 	// Initialize gRPC service
 	billingSvc := service.NewBillingService(billingUseCase, logger)

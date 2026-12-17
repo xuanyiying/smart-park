@@ -5,7 +5,9 @@ import (
 	"context"
 
 	"github.com/go-kratos/kratos/v2/log"
+
 	billingv1 "github.com/xuanyiying/smart-park/api/billing/v1"
+	"github.com/xuanyiying/smart-park/pkg/tenant"
 )
 
 // Client defines the interface for billing service client.
@@ -36,12 +38,18 @@ func NewClient(client billingv1.BillingServiceClient, logger log.Logger) Client 
 
 // CalculateFee calculates parking fee via billing service.
 func (c *billingClient) CalculateFee(ctx context.Context, recordID string, lotID string, entryTime, exitTime int64, vehicleType string) (*FeeResult, error) {
+	// The billing service runs without a tenant middleware on its internal
+	// gRPC server, so it cannot derive the tenant from transport metadata.
+	// Forward it explicitly from the authenticated vehicle context so the
+	// immutable audit record is written under the correct tenant.
+	tenantID := tenant.TenantIDFromCtx(ctx)
 	resp, err := c.client.CalculateFee(ctx, &billingv1.CalculateFeeRequest{
 		RecordId:    recordID,
 		LotId:       lotID,
 		EntryTime:   entryTime,
 		ExitTime:    exitTime,
 		VehicleType: vehicleType,
+		TenantId:    tenantID.String(),
 	})
 	if err != nil {
 		c.log.WithContext(ctx).Errorf("failed to calculate fee: %v", err)

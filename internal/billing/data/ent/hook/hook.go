@@ -9,6 +9,18 @@ import (
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent"
 )
 
+// The BillingAuditLogFunc type is an adapter to allow the use of ordinary
+// function as BillingAuditLog mutator.
+type BillingAuditLogFunc func(context.Context, *ent.BillingAuditLogMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BillingAuditLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BillingAuditLogMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BillingAuditLogMutation", m)
+}
+
 // The BillingRuleFunc type is an adapter to allow the use of ordinary
 // function as BillingRule mutator.
 type BillingRuleFunc func(context.Context, *ent.BillingRuleMutation) (ent.Value, error)

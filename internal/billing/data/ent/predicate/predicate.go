@@ -6,5 +6,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
+// BillingAuditLog is the predicate function for billingauditlog builders.
+type BillingAuditLog func(*sql.Selector)
+
 // BillingRule is the predicate function for billingrule builders.
 type BillingRule func(*sql.Selector)

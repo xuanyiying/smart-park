@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
+	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingauditlog"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingrule"
 )
 
@@ -23,6 +24,8 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
+	// BillingAuditLog is the client for interacting with the BillingAuditLog builders.
+	BillingAuditLog *BillingAuditLogClient
 	// BillingRule is the client for interacting with the BillingRule builders.
 	BillingRule *BillingRuleClient
 }
@@ -36,6 +39,7 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
+	c.BillingAuditLog = NewBillingAuditLogClient(c.config)
 	c.BillingRule = NewBillingRuleClient(c.config)
 }
 
@@ -127,9 +131,10 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:         ctx,
-		config:      cfg,
-		BillingRule: NewBillingRuleClient(cfg),
+		ctx:             ctx,
+		config:          cfg,
+		BillingAuditLog: NewBillingAuditLogClient(cfg),
+		BillingRule:     NewBillingRuleClient(cfg),
 	}, nil
 }
 
@@ -147,16 +152,17 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:         ctx,
-		config:      cfg,
-		BillingRule: NewBillingRuleClient(cfg),
+		ctx:             ctx,
+		config:          cfg,
+		BillingAuditLog: NewBillingAuditLogClient(cfg),
+		BillingRule:     NewBillingRuleClient(cfg),
 	}, nil
 }
 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		BillingRule.
+//		BillingAuditLog.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -178,22 +184,159 @@ func (c *Client) Close() error {
 // Use adds the mutation hooks to all the entity clients.
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
+	c.BillingAuditLog.Use(hooks...)
 	c.BillingRule.Use(hooks...)
 }
 
 // Intercept adds the query interceptors to all the entity clients.
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
+	c.BillingAuditLog.Intercept(interceptors...)
 	c.BillingRule.Intercept(interceptors...)
 }
 
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
+	case *BillingAuditLogMutation:
+		return c.BillingAuditLog.mutate(ctx, m)
 	case *BillingRuleMutation:
 		return c.BillingRule.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
+	}
+}
+
+// BillingAuditLogClient is a client for the BillingAuditLog schema.
+type BillingAuditLogClient struct {
+	config
+}
+
+// NewBillingAuditLogClient returns a client for the BillingAuditLog from the given config.
+func NewBillingAuditLogClient(c config) *BillingAuditLogClient {
+	return &BillingAuditLogClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `billingauditlog.Hooks(f(g(h())))`.
+func (c *BillingAuditLogClient) Use(hooks ...Hook) {
+	c.hooks.BillingAuditLog = append(c.hooks.BillingAuditLog, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `billingauditlog.Intercept(f(g(h())))`.
+func (c *BillingAuditLogClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BillingAuditLog = append(c.inters.BillingAuditLog, interceptors...)
+}
+
+// Create returns a builder for creating a BillingAuditLog entity.
+func (c *BillingAuditLogClient) Create() *BillingAuditLogCreate {
+	mutation := newBillingAuditLogMutation(c.config, OpCreate)
+	return &BillingAuditLogCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BillingAuditLog entities.
+func (c *BillingAuditLogClient) CreateBulk(builders ...*BillingAuditLogCreate) *BillingAuditLogCreateBulk {
+	return &BillingAuditLogCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BillingAuditLogClient) MapCreateBulk(slice any, setFunc func(*BillingAuditLogCreate, int)) *BillingAuditLogCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BillingAuditLogCreateBulk{err: fmt.Errorf("calling to BillingAuditLogClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BillingAuditLogCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BillingAuditLogCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BillingAuditLog.
+func (c *BillingAuditLogClient) Update() *BillingAuditLogUpdate {
+	mutation := newBillingAuditLogMutation(c.config, OpUpdate)
+	return &BillingAuditLogUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BillingAuditLogClient) UpdateOne(_m *BillingAuditLog) *BillingAuditLogUpdateOne {
+	mutation := newBillingAuditLogMutation(c.config, OpUpdateOne, withBillingAuditLog(_m))
+	return &BillingAuditLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BillingAuditLogClient) UpdateOneID(id uuid.UUID) *BillingAuditLogUpdateOne {
+	mutation := newBillingAuditLogMutation(c.config, OpUpdateOne, withBillingAuditLogID(id))
+	return &BillingAuditLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BillingAuditLog.
+func (c *BillingAuditLogClient) Delete() *BillingAuditLogDelete {
+	mutation := newBillingAuditLogMutation(c.config, OpDelete)
+	return &BillingAuditLogDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BillingAuditLogClient) DeleteOne(_m *BillingAuditLog) *BillingAuditLogDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BillingAuditLogClient) DeleteOneID(id uuid.UUID) *BillingAuditLogDeleteOne {
+	builder := c.Delete().Where(billingauditlog.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &BillingAuditLogDeleteOne{builder}
+}
+
+// Query returns a query builder for BillingAuditLog.
+func (c *BillingAuditLogClient) Query() *BillingAuditLogQuery {
+	return &BillingAuditLogQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBillingAuditLog},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BillingAuditLog entity by its id.
+func (c *BillingAuditLogClient) Get(ctx context.Context, id uuid.UUID) (*BillingAuditLog, error) {
+	return c.Query().Where(billingauditlog.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BillingAuditLogClient) GetX(ctx context.Context, id uuid.UUID) *BillingAuditLog {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *BillingAuditLogClient) Hooks() []Hook {
+	return c.hooks.BillingAuditLog
+}
+
+// Interceptors returns the client interceptors.
+func (c *BillingAuditLogClient) Interceptors() []Interceptor {
+	return c.inters.BillingAuditLog
+}
+
+func (c *BillingAuditLogClient) mutate(ctx context.Context, m *BillingAuditLogMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BillingAuditLogCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BillingAuditLogUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BillingAuditLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BillingAuditLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BillingAuditLog mutation op: %q", m.Op())
 	}
 }
 
@@ -333,9 +476,9 @@ func (c *BillingRuleClient) mutate(ctx context.Context, m *BillingRuleMutation) 
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		BillingRule []ent.Hook
+		BillingAuditLog, BillingRule []ent.Hook
 	}
 	inters struct {
-		BillingRule []ent.Interceptor
+		BillingAuditLog, BillingRule []ent.Interceptor
 	}
 )

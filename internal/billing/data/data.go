@@ -13,6 +13,7 @@ import (
 var ProviderSet = wire.NewSet(
 	NewData,
 	NewBillingRuleRepo,
+	NewAuditLogRepo,
 )
 
 type Data struct {

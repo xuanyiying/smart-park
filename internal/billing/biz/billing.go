@@ -14,6 +14,7 @@ import (
 	"github.com/google/uuid"
 
 	v1 "github.com/xuanyiying/smart-park/api/billing/v1"
+	"github.com/xuanyiying/smart-park/pkg/lock"
 )
 
 // Condition represents a parsed billing condition.
@@ -279,10 +280,29 @@ type BillingRuleRepo interface {
 
 // BillingUseCase implements billing business logic.
 type BillingUseCase struct {
-	repo     BillingRuleRepo
-	log      *log.Helper
-	holidays *HolidayCalendar
-	cache    *ruleCache
+	repo      BillingRuleRepo
+	log       *log.Helper
+	holidays  *HolidayCalendar
+	cache     *ruleCache
+	auditRepo AuditLogRepo
+	lockRepo  lock.LockRepo
+}
+
+// BillingUseCaseOption configures optional BillingUseCase behaviour. It keeps
+// the original three-argument constructor source-compatible while allowing the
+// audit trail to be wired in from main.go.
+type BillingUseCaseOption func(*BillingUseCase)
+
+// WithAudit enables append-only, hash-chained auditing of fee calculations.
+// Both the repository and a distributed lock are required so the per-lot hash
+// chain stays linear under concurrent calculations.
+func WithAudit(auditRepo AuditLogRepo, lockRepo lock.LockRepo) BillingUseCaseOption {
+	return func(uc *BillingUseCase) {
+		if auditRepo != nil && lockRepo != nil {
+			uc.auditRepo = auditRepo
+			uc.lockRepo = lockRepo
+		}
+	}
 }
 
 // HolidayCalendar holds the configured statutory holiday dates ("2006-01-02").
@@ -368,18 +388,22 @@ func (c *ruleCache) invalidateAll() {
 //
 // holidays carries the configured statutory holiday dates ("2006-01-02"); a nil
 // or empty slice means the "holiday" condition never matches.
-func NewBillingUseCase(repo BillingRuleRepo, logger log.Logger, holidays []string) *BillingUseCase {
+func NewBillingUseCase(repo BillingRuleRepo, logger log.Logger, holidays []string, opts ...BillingUseCaseOption) *BillingUseCase {
 	cal, err := NewHolidayCalendar(holidays)
 	if err != nil {
 		log.NewHelper(logger).Warnf("invalid holiday calendar, holiday conditions disabled: %v", err)
 		cal = &HolidayCalendar{dates: map[string]struct{}{}}
 	}
-	return &BillingUseCase{
+	uc := &BillingUseCase{
 		repo:     repo,
 		log:      log.NewHelper(logger),
 		holidays: cal,
 		cache:    &ruleCache{ttl: defaultRuleCacheTTL, entries: make(map[uuid.UUID]ruleCacheEntry)},
 	}
+	for _, opt := range opts {
+		opt(uc)
+	}
+	return uc
 }
 
 // getRules returns a parking lot's rules, serving them from the short-TTL cache
@@ -398,8 +422,12 @@ func (uc *BillingUseCase) getRules(ctx context.Context, lotID uuid.UUID) ([]*Bil
 	return rules, nil
 }
 
-// CalculateFee calculates the parking fee.
-func (uc *BillingUseCase) CalculateFee(ctx context.Context, req *v1.CalculateFeeRequest) (*v1.BillData, error) {
+// computeFee performs one fee calculation and returns the bill together with
+// the full audit trail: a step-by-step, human-readable breakdown, a snapshot of
+// every rule evaluated, and a frozen copy of the inputs. Calculation semantics
+// are identical to the original CalculateFee — this function only observes and
+// records what the engine does, it does not change the amounts.
+func (uc *BillingUseCase) computeFee(ctx context.Context, req *v1.CalculateFeeRequest) (*feeComputation, error) {
 	lotID, err := uuid.Parse(req.LotId)
 	if err != nil {
 		return nil, err
@@ -420,20 +448,49 @@ func (uc *BillingUseCase) CalculateFee(ctx context.Context, req *v1.CalculateFee
 	entryTime := time.Unix(req.EntryTime, 0)
 	exitTime := time.Unix(req.ExitTime, 0)
 	duration := exitTime.Sub(entryTime)
+	isHoliday := uc.holidays.IsHoliday(exitTime)
 
 	billingCtx := &BillingContext{
 		VehicleType: req.VehicleType,
 		Duration:    duration,
 		EntryTime:   entryTime,
 		ExitTime:    exitTime,
-		IsHoliday:   uc.holidays.IsHoliday(exitTime),
+		IsHoliday:   isHoliday,
 	}
 
 	var baseAmount float64
 	var discountAmount float64
 	var appliedRules []*v1.AppliedRule
-	var appliedRuleSet = make(map[string]bool)
+	appliedRuleSet := make(map[string]bool)
 	monthlyExempt := false
+
+	comp := &feeComputation{
+		Input: CalcInputSnapshot{
+			RecordID:    req.RecordId,
+			LotID:       req.LotId,
+			PlateNumber: req.PlateNumber,
+			VehicleType: req.VehicleType,
+			EntryTime:   req.EntryTime,
+			ExitTime:    req.ExitTime,
+			DurationSec: int64(duration.Seconds()),
+			IsHoliday:   isHoliday,
+		},
+	}
+	addDetail := func(kind, ruleID, ruleName, ruleType, desc, cond, actions string, amount int64) {
+		comp.Details = append(comp.Details, FeeDetail{
+			Step:        len(comp.Details) + 1,
+			Kind:        kind,
+			RuleID:      ruleID,
+			RuleName:    ruleName,
+			RuleType:    ruleType,
+			Description: desc,
+			Condition:   cond,
+			Actions:     actions,
+			Amount:      amount,
+			RunningBase: yuanToCents(baseAmount),
+			RunningDisc: yuanToCents(discountAmount),
+		})
+	}
 
 	for _, rule := range rules {
 		if !rule.IsActive {
@@ -446,7 +503,17 @@ func (uc *BillingUseCase) CalculateFee(ctx context.Context, req *v1.CalculateFee
 			continue
 		}
 
-		if !EvaluateCondition(cond, billingCtx) {
+		matched := EvaluateCondition(cond, billingCtx)
+		comp.RuleSnapshot = append(comp.RuleSnapshot, RuleSnapshot{
+			RuleID:     rule.ID.String(),
+			RuleName:   rule.RuleName,
+			RuleType:   rule.RuleType,
+			Priority:   rule.Priority,
+			Conditions: rule.Conditions,
+			Actions:    rule.Actions,
+			Matched:    matched,
+		})
+		if !matched {
 			continue
 		}
 
@@ -457,43 +524,64 @@ func (uc *BillingUseCase) CalculateFee(ctx context.Context, req *v1.CalculateFee
 		}
 
 		ruleAmount := applyActions(actions, entryTime, exitTime)
+		ruleCents := yuanToCents(ruleAmount)
 		if ruleAmount != 0 && !appliedRuleSet[rule.ID.String()] {
 			appliedRules = append(appliedRules, &v1.AppliedRule{
 				RuleId:   rule.ID.String(),
 				RuleName: rule.RuleName,
-				Amount:   yuanToCents(ruleAmount),
+				Amount:   ruleCents,
 			})
 			appliedRuleSet[rule.ID.String()] = true
 		}
 
 		switch rule.RuleType {
 		case "base", "time":
+			// Base/time rules take the minimum positive amount as the base.
 			if baseAmount == 0 || ruleAmount < baseAmount {
 				baseAmount = ruleAmount
 			}
+			addDetail("base", rule.ID.String(), rule.RuleName, rule.RuleType,
+				fmt.Sprintf("基础计费规则「%s」命中，按规则计算 %d 分并作为基础金额", rule.RuleName, ruleCents),
+				rule.Conditions, rule.Actions, ruleCents)
 		case "discount", "exemption":
 			discountAmount += ruleAmount
+			addDetail("discount", rule.ID.String(), rule.RuleName, rule.RuleType,
+				fmt.Sprintf("优惠规则「%s」命中，减免 %d 分", rule.RuleName, ruleCents),
+				rule.Conditions, rule.Actions, ruleCents)
 		case "monthly":
 			if req.VehicleType == "monthly" {
 				monthlyExempt = true
+				addDetail("exemption", rule.ID.String(), rule.RuleName, rule.RuleType,
+					fmt.Sprintf("月卡规则「%s」命中（车辆类型=monthly），待基础金额确定后全额减免", rule.RuleName),
+					rule.Conditions, rule.Actions, 0)
 			}
 		case "override":
 			// 覆盖规则，直接使用该规则的金额
 			baseAmount = ruleAmount
 			discountAmount = 0
+			addDetail("base", rule.ID.String(), rule.RuleName, rule.RuleType,
+				fmt.Sprintf("覆盖规则「%s」命中，整体重置基础金额为 %d 分并清空已有优惠", rule.RuleName, ruleCents),
+				rule.Conditions, rule.Actions, ruleCents)
 		}
 	}
 
 	if baseAmount == 0 {
 		hours := duration.Hours()
 		baseAmount = calculateDefaultFee(hours)
+		addDetail("base", "", "默认费率", "default",
+			fmt.Sprintf("未命中任何基础规则，按默认费率（不足1小时5元，之后2元/小时）计算 %d 分", yuanToCents(baseAmount)),
+			"", "", yuanToCents(baseAmount))
 	}
 
 	// 月卡全免必须等基础金额（含默认费率兜底）确定后再结算：
 	// 若月卡车没有命中任何基础规则，baseAmount 在规则循环中仍为 0，
 	// 提前置 discountAmount 会让默认费率漏出，月卡车被误收费。
 	if monthlyExempt {
+		before := yuanToCents(discountAmount)
 		discountAmount = baseAmount
+		addDetail("monthly_exempt", "", "月卡全免", "monthly",
+			fmt.Sprintf("月卡全免：将优惠从 %d 分调整为 %d 分，等于基础金额", before, yuanToCents(discountAmount)),
+			"", "", yuanToCents(discountAmount)-before)
 	}
 
 	finalAmount := baseAmount - discountAmount
@@ -501,13 +589,59 @@ func (uc *BillingUseCase) CalculateFee(ctx context.Context, req *v1.CalculateFee
 		finalAmount = 0
 	}
 
-	return &v1.BillData{
+	addDetail("final", "", "结算", "final",
+		fmt.Sprintf("应收 = 基础 %d 分 − 优惠 %d 分 = %d 分（不足 0 按 0 计）",
+			yuanToCents(baseAmount), yuanToCents(discountAmount), yuanToCents(finalAmount)),
+		"", "", yuanToCents(finalAmount))
+
+	// Expose the same details that were recorded for audit directly in the
+	// response, so any caller of CalculateFee gets an explainable bill.
+	feeDetails := make([]*v1.FeeDetail, 0, len(comp.Details))
+	for _, d := range comp.Details {
+		feeDetails = append(feeDetails, &v1.FeeDetail{
+			Step:        int32(d.Step),
+			Kind:        d.Kind,
+			RuleId:      d.RuleID,
+			RuleName:    d.RuleName,
+			RuleType:    d.RuleType,
+			Description: d.Description,
+			Condition:   d.Condition,
+			Actions:     d.Actions,
+			Amount:      d.Amount,
+			RunningBase: d.RunningBase,
+			RunningDisc: d.RunningDisc,
+		})
+	}
+
+	comp.Data = &v1.BillData{
 		RecordId:       req.RecordId,
 		BaseAmount:     yuanToCents(baseAmount),
 		DiscountAmount: yuanToCents(discountAmount),
 		FinalAmount:    yuanToCents(finalAmount),
 		AppliedRules:   appliedRules,
-	}, nil
+		FeeDetails:     feeDetails,
+	}
+	return comp, nil
+}
+
+// CalculateFee calculates the parking fee and appends an immutable audit
+// record. Auditing is best-effort: a failure to persist the audit is logged but
+// never fails the fee calculation itself, so a Redis/DB hiccup cannot strand a
+// vehicle at the exit. When auditing is not configured, behaviour is identical
+// to the original engine.
+func (uc *BillingUseCase) CalculateFee(ctx context.Context, req *v1.CalculateFeeRequest) (*v1.BillData, error) {
+	comp, err := uc.computeFee(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+
+	if uc.auditRepo != nil {
+		if aerr := uc.recordAudit(ctx, comp); aerr != nil {
+			uc.log.WithContext(ctx).Errorf("fee calculated but audit append failed (record=%s): %v", req.RecordId, aerr)
+		}
+	}
+
+	return comp.Data, nil
 }
 
 // TestBillingRule tests a billing rule with given context.

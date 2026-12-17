@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
+	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingauditlog"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingrule"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/predicate"
 )
@@ -25,8 +26,1406 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeBillingRule = "BillingRule"
+	TypeBillingAuditLog = "BillingAuditLog"
+	TypeBillingRule     = "BillingRule"
 )
+
+// BillingAuditLogMutation represents an operation that mutates the BillingAuditLog nodes in the graph.
+type BillingAuditLogMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *uuid.UUID
+	tenant_id          *uuid.UUID
+	lot_id             *uuid.UUID
+	record_id          *string
+	plate_number       *string
+	vehicle_type       *string
+	entry_time         *int64
+	addentry_time      *int64
+	exit_time          *int64
+	addexit_time       *int64
+	base_amount        *int64
+	addbase_amount     *int64
+	discount_amount    *int64
+	adddiscount_amount *int64
+	final_amount       *int64
+	addfinal_amount    *int64
+	details_json       *string
+	rule_snapshot_json *string
+	input_json         *string
+	sequence           *int64
+	addsequence        *int64
+	prev_hash          *string
+	hash               *string
+	created_at         *time.Time
+	clearedFields      map[string]struct{}
+	done               bool
+	oldValue           func(context.Context) (*BillingAuditLog, error)
+	predicates         []predicate.BillingAuditLog
+}
+
+var _ ent.Mutation = (*BillingAuditLogMutation)(nil)
+
+// billingauditlogOption allows management of the mutation configuration using functional options.
+type billingauditlogOption func(*BillingAuditLogMutation)
+
+// newBillingAuditLogMutation creates new mutation for the BillingAuditLog entity.
+func newBillingAuditLogMutation(c config, op Op, opts ...billingauditlogOption) *BillingAuditLogMutation {
+	m := &BillingAuditLogMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeBillingAuditLog,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withBillingAuditLogID sets the ID field of the mutation.
+func withBillingAuditLogID(id uuid.UUID) billingauditlogOption {
+	return func(m *BillingAuditLogMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *BillingAuditLog
+		)
+		m.oldValue = func(ctx context.Context) (*BillingAuditLog, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().BillingAuditLog.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBillingAuditLog sets the old BillingAuditLog of the mutation.
+func withBillingAuditLog(node *BillingAuditLog) billingauditlogOption {
+	return func(m *BillingAuditLogMutation) {
+		m.oldValue = func(context.Context) (*BillingAuditLog, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BillingAuditLogMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BillingAuditLogMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of BillingAuditLog entities.
+func (m *BillingAuditLogMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BillingAuditLogMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BillingAuditLogMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().BillingAuditLog.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetTenantID sets the "tenant_id" field.
+func (m *BillingAuditLogMutation) SetTenantID(u uuid.UUID) {
+	m.tenant_id = &u
+}
+
+// TenantID returns the value of the "tenant_id" field in the mutation.
+func (m *BillingAuditLogMutation) TenantID() (r uuid.UUID, exists bool) {
+	v := m.tenant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTenantID returns the old "tenant_id" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldTenantID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTenantID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTenantID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTenantID: %w", err)
+	}
+	return oldValue.TenantID, nil
+}
+
+// ResetTenantID resets all changes to the "tenant_id" field.
+func (m *BillingAuditLogMutation) ResetTenantID() {
+	m.tenant_id = nil
+}
+
+// SetLotID sets the "lot_id" field.
+func (m *BillingAuditLogMutation) SetLotID(u uuid.UUID) {
+	m.lot_id = &u
+}
+
+// LotID returns the value of the "lot_id" field in the mutation.
+func (m *BillingAuditLogMutation) LotID() (r uuid.UUID, exists bool) {
+	v := m.lot_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLotID returns the old "lot_id" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldLotID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLotID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLotID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLotID: %w", err)
+	}
+	return oldValue.LotID, nil
+}
+
+// ResetLotID resets all changes to the "lot_id" field.
+func (m *BillingAuditLogMutation) ResetLotID() {
+	m.lot_id = nil
+}
+
+// SetRecordID sets the "record_id" field.
+func (m *BillingAuditLogMutation) SetRecordID(s string) {
+	m.record_id = &s
+}
+
+// RecordID returns the value of the "record_id" field in the mutation.
+func (m *BillingAuditLogMutation) RecordID() (r string, exists bool) {
+	v := m.record_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRecordID returns the old "record_id" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldRecordID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRecordID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRecordID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRecordID: %w", err)
+	}
+	return oldValue.RecordID, nil
+}
+
+// ResetRecordID resets all changes to the "record_id" field.
+func (m *BillingAuditLogMutation) ResetRecordID() {
+	m.record_id = nil
+}
+
+// SetPlateNumber sets the "plate_number" field.
+func (m *BillingAuditLogMutation) SetPlateNumber(s string) {
+	m.plate_number = &s
+}
+
+// PlateNumber returns the value of the "plate_number" field in the mutation.
+func (m *BillingAuditLogMutation) PlateNumber() (r string, exists bool) {
+	v := m.plate_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlateNumber returns the old "plate_number" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldPlateNumber(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlateNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlateNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlateNumber: %w", err)
+	}
+	return oldValue.PlateNumber, nil
+}
+
+// ResetPlateNumber resets all changes to the "plate_number" field.
+func (m *BillingAuditLogMutation) ResetPlateNumber() {
+	m.plate_number = nil
+}
+
+// SetVehicleType sets the "vehicle_type" field.
+func (m *BillingAuditLogMutation) SetVehicleType(s string) {
+	m.vehicle_type = &s
+}
+
+// VehicleType returns the value of the "vehicle_type" field in the mutation.
+func (m *BillingAuditLogMutation) VehicleType() (r string, exists bool) {
+	v := m.vehicle_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVehicleType returns the old "vehicle_type" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldVehicleType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVehicleType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVehicleType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVehicleType: %w", err)
+	}
+	return oldValue.VehicleType, nil
+}
+
+// ResetVehicleType resets all changes to the "vehicle_type" field.
+func (m *BillingAuditLogMutation) ResetVehicleType() {
+	m.vehicle_type = nil
+}
+
+// SetEntryTime sets the "entry_time" field.
+func (m *BillingAuditLogMutation) SetEntryTime(i int64) {
+	m.entry_time = &i
+	m.addentry_time = nil
+}
+
+// EntryTime returns the value of the "entry_time" field in the mutation.
+func (m *BillingAuditLogMutation) EntryTime() (r int64, exists bool) {
+	v := m.entry_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntryTime returns the old "entry_time" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldEntryTime(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntryTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntryTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntryTime: %w", err)
+	}
+	return oldValue.EntryTime, nil
+}
+
+// AddEntryTime adds i to the "entry_time" field.
+func (m *BillingAuditLogMutation) AddEntryTime(i int64) {
+	if m.addentry_time != nil {
+		*m.addentry_time += i
+	} else {
+		m.addentry_time = &i
+	}
+}
+
+// AddedEntryTime returns the value that was added to the "entry_time" field in this mutation.
+func (m *BillingAuditLogMutation) AddedEntryTime() (r int64, exists bool) {
+	v := m.addentry_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetEntryTime resets all changes to the "entry_time" field.
+func (m *BillingAuditLogMutation) ResetEntryTime() {
+	m.entry_time = nil
+	m.addentry_time = nil
+}
+
+// SetExitTime sets the "exit_time" field.
+func (m *BillingAuditLogMutation) SetExitTime(i int64) {
+	m.exit_time = &i
+	m.addexit_time = nil
+}
+
+// ExitTime returns the value of the "exit_time" field in the mutation.
+func (m *BillingAuditLogMutation) ExitTime() (r int64, exists bool) {
+	v := m.exit_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExitTime returns the old "exit_time" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldExitTime(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExitTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExitTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExitTime: %w", err)
+	}
+	return oldValue.ExitTime, nil
+}
+
+// AddExitTime adds i to the "exit_time" field.
+func (m *BillingAuditLogMutation) AddExitTime(i int64) {
+	if m.addexit_time != nil {
+		*m.addexit_time += i
+	} else {
+		m.addexit_time = &i
+	}
+}
+
+// AddedExitTime returns the value that was added to the "exit_time" field in this mutation.
+func (m *BillingAuditLogMutation) AddedExitTime() (r int64, exists bool) {
+	v := m.addexit_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetExitTime resets all changes to the "exit_time" field.
+func (m *BillingAuditLogMutation) ResetExitTime() {
+	m.exit_time = nil
+	m.addexit_time = nil
+}
+
+// SetBaseAmount sets the "base_amount" field.
+func (m *BillingAuditLogMutation) SetBaseAmount(i int64) {
+	m.base_amount = &i
+	m.addbase_amount = nil
+}
+
+// BaseAmount returns the value of the "base_amount" field in the mutation.
+func (m *BillingAuditLogMutation) BaseAmount() (r int64, exists bool) {
+	v := m.base_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBaseAmount returns the old "base_amount" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldBaseAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBaseAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBaseAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBaseAmount: %w", err)
+	}
+	return oldValue.BaseAmount, nil
+}
+
+// AddBaseAmount adds i to the "base_amount" field.
+func (m *BillingAuditLogMutation) AddBaseAmount(i int64) {
+	if m.addbase_amount != nil {
+		*m.addbase_amount += i
+	} else {
+		m.addbase_amount = &i
+	}
+}
+
+// AddedBaseAmount returns the value that was added to the "base_amount" field in this mutation.
+func (m *BillingAuditLogMutation) AddedBaseAmount() (r int64, exists bool) {
+	v := m.addbase_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBaseAmount resets all changes to the "base_amount" field.
+func (m *BillingAuditLogMutation) ResetBaseAmount() {
+	m.base_amount = nil
+	m.addbase_amount = nil
+}
+
+// SetDiscountAmount sets the "discount_amount" field.
+func (m *BillingAuditLogMutation) SetDiscountAmount(i int64) {
+	m.discount_amount = &i
+	m.adddiscount_amount = nil
+}
+
+// DiscountAmount returns the value of the "discount_amount" field in the mutation.
+func (m *BillingAuditLogMutation) DiscountAmount() (r int64, exists bool) {
+	v := m.discount_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDiscountAmount returns the old "discount_amount" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldDiscountAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDiscountAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDiscountAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDiscountAmount: %w", err)
+	}
+	return oldValue.DiscountAmount, nil
+}
+
+// AddDiscountAmount adds i to the "discount_amount" field.
+func (m *BillingAuditLogMutation) AddDiscountAmount(i int64) {
+	if m.adddiscount_amount != nil {
+		*m.adddiscount_amount += i
+	} else {
+		m.adddiscount_amount = &i
+	}
+}
+
+// AddedDiscountAmount returns the value that was added to the "discount_amount" field in this mutation.
+func (m *BillingAuditLogMutation) AddedDiscountAmount() (r int64, exists bool) {
+	v := m.adddiscount_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDiscountAmount resets all changes to the "discount_amount" field.
+func (m *BillingAuditLogMutation) ResetDiscountAmount() {
+	m.discount_amount = nil
+	m.adddiscount_amount = nil
+}
+
+// SetFinalAmount sets the "final_amount" field.
+func (m *BillingAuditLogMutation) SetFinalAmount(i int64) {
+	m.final_amount = &i
+	m.addfinal_amount = nil
+}
+
+// FinalAmount returns the value of the "final_amount" field in the mutation.
+func (m *BillingAuditLogMutation) FinalAmount() (r int64, exists bool) {
+	v := m.final_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFinalAmount returns the old "final_amount" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldFinalAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFinalAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFinalAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFinalAmount: %w", err)
+	}
+	return oldValue.FinalAmount, nil
+}
+
+// AddFinalAmount adds i to the "final_amount" field.
+func (m *BillingAuditLogMutation) AddFinalAmount(i int64) {
+	if m.addfinal_amount != nil {
+		*m.addfinal_amount += i
+	} else {
+		m.addfinal_amount = &i
+	}
+}
+
+// AddedFinalAmount returns the value that was added to the "final_amount" field in this mutation.
+func (m *BillingAuditLogMutation) AddedFinalAmount() (r int64, exists bool) {
+	v := m.addfinal_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFinalAmount resets all changes to the "final_amount" field.
+func (m *BillingAuditLogMutation) ResetFinalAmount() {
+	m.final_amount = nil
+	m.addfinal_amount = nil
+}
+
+// SetDetailsJSON sets the "details_json" field.
+func (m *BillingAuditLogMutation) SetDetailsJSON(s string) {
+	m.details_json = &s
+}
+
+// DetailsJSON returns the value of the "details_json" field in the mutation.
+func (m *BillingAuditLogMutation) DetailsJSON() (r string, exists bool) {
+	v := m.details_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDetailsJSON returns the old "details_json" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldDetailsJSON(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDetailsJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDetailsJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDetailsJSON: %w", err)
+	}
+	return oldValue.DetailsJSON, nil
+}
+
+// ResetDetailsJSON resets all changes to the "details_json" field.
+func (m *BillingAuditLogMutation) ResetDetailsJSON() {
+	m.details_json = nil
+}
+
+// SetRuleSnapshotJSON sets the "rule_snapshot_json" field.
+func (m *BillingAuditLogMutation) SetRuleSnapshotJSON(s string) {
+	m.rule_snapshot_json = &s
+}
+
+// RuleSnapshotJSON returns the value of the "rule_snapshot_json" field in the mutation.
+func (m *BillingAuditLogMutation) RuleSnapshotJSON() (r string, exists bool) {
+	v := m.rule_snapshot_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRuleSnapshotJSON returns the old "rule_snapshot_json" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldRuleSnapshotJSON(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRuleSnapshotJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRuleSnapshotJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRuleSnapshotJSON: %w", err)
+	}
+	return oldValue.RuleSnapshotJSON, nil
+}
+
+// ResetRuleSnapshotJSON resets all changes to the "rule_snapshot_json" field.
+func (m *BillingAuditLogMutation) ResetRuleSnapshotJSON() {
+	m.rule_snapshot_json = nil
+}
+
+// SetInputJSON sets the "input_json" field.
+func (m *BillingAuditLogMutation) SetInputJSON(s string) {
+	m.input_json = &s
+}
+
+// InputJSON returns the value of the "input_json" field in the mutation.
+func (m *BillingAuditLogMutation) InputJSON() (r string, exists bool) {
+	v := m.input_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInputJSON returns the old "input_json" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldInputJSON(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInputJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInputJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInputJSON: %w", err)
+	}
+	return oldValue.InputJSON, nil
+}
+
+// ResetInputJSON resets all changes to the "input_json" field.
+func (m *BillingAuditLogMutation) ResetInputJSON() {
+	m.input_json = nil
+}
+
+// SetSequence sets the "sequence" field.
+func (m *BillingAuditLogMutation) SetSequence(i int64) {
+	m.sequence = &i
+	m.addsequence = nil
+}
+
+// Sequence returns the value of the "sequence" field in the mutation.
+func (m *BillingAuditLogMutation) Sequence() (r int64, exists bool) {
+	v := m.sequence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSequence returns the old "sequence" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldSequence(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSequence is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSequence requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSequence: %w", err)
+	}
+	return oldValue.Sequence, nil
+}
+
+// AddSequence adds i to the "sequence" field.
+func (m *BillingAuditLogMutation) AddSequence(i int64) {
+	if m.addsequence != nil {
+		*m.addsequence += i
+	} else {
+		m.addsequence = &i
+	}
+}
+
+// AddedSequence returns the value that was added to the "sequence" field in this mutation.
+func (m *BillingAuditLogMutation) AddedSequence() (r int64, exists bool) {
+	v := m.addsequence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSequence resets all changes to the "sequence" field.
+func (m *BillingAuditLogMutation) ResetSequence() {
+	m.sequence = nil
+	m.addsequence = nil
+}
+
+// SetPrevHash sets the "prev_hash" field.
+func (m *BillingAuditLogMutation) SetPrevHash(s string) {
+	m.prev_hash = &s
+}
+
+// PrevHash returns the value of the "prev_hash" field in the mutation.
+func (m *BillingAuditLogMutation) PrevHash() (r string, exists bool) {
+	v := m.prev_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPrevHash returns the old "prev_hash" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldPrevHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPrevHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPrevHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPrevHash: %w", err)
+	}
+	return oldValue.PrevHash, nil
+}
+
+// ResetPrevHash resets all changes to the "prev_hash" field.
+func (m *BillingAuditLogMutation) ResetPrevHash() {
+	m.prev_hash = nil
+}
+
+// SetHash sets the "hash" field.
+func (m *BillingAuditLogMutation) SetHash(s string) {
+	m.hash = &s
+}
+
+// Hash returns the value of the "hash" field in the mutation.
+func (m *BillingAuditLogMutation) Hash() (r string, exists bool) {
+	v := m.hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHash returns the old "hash" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHash: %w", err)
+	}
+	return oldValue.Hash, nil
+}
+
+// ResetHash resets all changes to the "hash" field.
+func (m *BillingAuditLogMutation) ResetHash() {
+	m.hash = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *BillingAuditLogMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *BillingAuditLogMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the BillingAuditLog entity.
+// If the BillingAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAuditLogMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *BillingAuditLogMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the BillingAuditLogMutation builder.
+func (m *BillingAuditLogMutation) Where(ps ...predicate.BillingAuditLog) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the BillingAuditLogMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *BillingAuditLogMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.BillingAuditLog, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *BillingAuditLogMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *BillingAuditLogMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (BillingAuditLog).
+func (m *BillingAuditLogMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *BillingAuditLogMutation) Fields() []string {
+	fields := make([]string, 0, 17)
+	if m.tenant_id != nil {
+		fields = append(fields, billingauditlog.FieldTenantID)
+	}
+	if m.lot_id != nil {
+		fields = append(fields, billingauditlog.FieldLotID)
+	}
+	if m.record_id != nil {
+		fields = append(fields, billingauditlog.FieldRecordID)
+	}
+	if m.plate_number != nil {
+		fields = append(fields, billingauditlog.FieldPlateNumber)
+	}
+	if m.vehicle_type != nil {
+		fields = append(fields, billingauditlog.FieldVehicleType)
+	}
+	if m.entry_time != nil {
+		fields = append(fields, billingauditlog.FieldEntryTime)
+	}
+	if m.exit_time != nil {
+		fields = append(fields, billingauditlog.FieldExitTime)
+	}
+	if m.base_amount != nil {
+		fields = append(fields, billingauditlog.FieldBaseAmount)
+	}
+	if m.discount_amount != nil {
+		fields = append(fields, billingauditlog.FieldDiscountAmount)
+	}
+	if m.final_amount != nil {
+		fields = append(fields, billingauditlog.FieldFinalAmount)
+	}
+	if m.details_json != nil {
+		fields = append(fields, billingauditlog.FieldDetailsJSON)
+	}
+	if m.rule_snapshot_json != nil {
+		fields = append(fields, billingauditlog.FieldRuleSnapshotJSON)
+	}
+	if m.input_json != nil {
+		fields = append(fields, billingauditlog.FieldInputJSON)
+	}
+	if m.sequence != nil {
+		fields = append(fields, billingauditlog.FieldSequence)
+	}
+	if m.prev_hash != nil {
+		fields = append(fields, billingauditlog.FieldPrevHash)
+	}
+	if m.hash != nil {
+		fields = append(fields, billingauditlog.FieldHash)
+	}
+	if m.created_at != nil {
+		fields = append(fields, billingauditlog.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *BillingAuditLogMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case billingauditlog.FieldTenantID:
+		return m.TenantID()
+	case billingauditlog.FieldLotID:
+		return m.LotID()
+	case billingauditlog.FieldRecordID:
+		return m.RecordID()
+	case billingauditlog.FieldPlateNumber:
+		return m.PlateNumber()
+	case billingauditlog.FieldVehicleType:
+		return m.VehicleType()
+	case billingauditlog.FieldEntryTime:
+		return m.EntryTime()
+	case billingauditlog.FieldExitTime:
+		return m.ExitTime()
+	case billingauditlog.FieldBaseAmount:
+		return m.BaseAmount()
+	case billingauditlog.FieldDiscountAmount:
+		return m.DiscountAmount()
+	case billingauditlog.FieldFinalAmount:
+		return m.FinalAmount()
+	case billingauditlog.FieldDetailsJSON:
+		return m.DetailsJSON()
+	case billingauditlog.FieldRuleSnapshotJSON:
+		return m.RuleSnapshotJSON()
+	case billingauditlog.FieldInputJSON:
+		return m.InputJSON()
+	case billingauditlog.FieldSequence:
+		return m.Sequence()
+	case billingauditlog.FieldPrevHash:
+		return m.PrevHash()
+	case billingauditlog.FieldHash:
+		return m.Hash()
+	case billingauditlog.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BillingAuditLogMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case billingauditlog.FieldTenantID:
+		return m.OldTenantID(ctx)
+	case billingauditlog.FieldLotID:
+		return m.OldLotID(ctx)
+	case billingauditlog.FieldRecordID:
+		return m.OldRecordID(ctx)
+	case billingauditlog.FieldPlateNumber:
+		return m.OldPlateNumber(ctx)
+	case billingauditlog.FieldVehicleType:
+		return m.OldVehicleType(ctx)
+	case billingauditlog.FieldEntryTime:
+		return m.OldEntryTime(ctx)
+	case billingauditlog.FieldExitTime:
+		return m.OldExitTime(ctx)
+	case billingauditlog.FieldBaseAmount:
+		return m.OldBaseAmount(ctx)
+	case billingauditlog.FieldDiscountAmount:
+		return m.OldDiscountAmount(ctx)
+	case billingauditlog.FieldFinalAmount:
+		return m.OldFinalAmount(ctx)
+	case billingauditlog.FieldDetailsJSON:
+		return m.OldDetailsJSON(ctx)
+	case billingauditlog.FieldRuleSnapshotJSON:
+		return m.OldRuleSnapshotJSON(ctx)
+	case billingauditlog.FieldInputJSON:
+		return m.OldInputJSON(ctx)
+	case billingauditlog.FieldSequence:
+		return m.OldSequence(ctx)
+	case billingauditlog.FieldPrevHash:
+		return m.OldPrevHash(ctx)
+	case billingauditlog.FieldHash:
+		return m.OldHash(ctx)
+	case billingauditlog.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown BillingAuditLog field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BillingAuditLogMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case billingauditlog.FieldTenantID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTenantID(v)
+		return nil
+	case billingauditlog.FieldLotID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLotID(v)
+		return nil
+	case billingauditlog.FieldRecordID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRecordID(v)
+		return nil
+	case billingauditlog.FieldPlateNumber:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlateNumber(v)
+		return nil
+	case billingauditlog.FieldVehicleType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVehicleType(v)
+		return nil
+	case billingauditlog.FieldEntryTime:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntryTime(v)
+		return nil
+	case billingauditlog.FieldExitTime:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExitTime(v)
+		return nil
+	case billingauditlog.FieldBaseAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBaseAmount(v)
+		return nil
+	case billingauditlog.FieldDiscountAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDiscountAmount(v)
+		return nil
+	case billingauditlog.FieldFinalAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFinalAmount(v)
+		return nil
+	case billingauditlog.FieldDetailsJSON:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDetailsJSON(v)
+		return nil
+	case billingauditlog.FieldRuleSnapshotJSON:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRuleSnapshotJSON(v)
+		return nil
+	case billingauditlog.FieldInputJSON:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInputJSON(v)
+		return nil
+	case billingauditlog.FieldSequence:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSequence(v)
+		return nil
+	case billingauditlog.FieldPrevHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPrevHash(v)
+		return nil
+	case billingauditlog.FieldHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHash(v)
+		return nil
+	case billingauditlog.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown BillingAuditLog field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *BillingAuditLogMutation) AddedFields() []string {
+	var fields []string
+	if m.addentry_time != nil {
+		fields = append(fields, billingauditlog.FieldEntryTime)
+	}
+	if m.addexit_time != nil {
+		fields = append(fields, billingauditlog.FieldExitTime)
+	}
+	if m.addbase_amount != nil {
+		fields = append(fields, billingauditlog.FieldBaseAmount)
+	}
+	if m.adddiscount_amount != nil {
+		fields = append(fields, billingauditlog.FieldDiscountAmount)
+	}
+	if m.addfinal_amount != nil {
+		fields = append(fields, billingauditlog.FieldFinalAmount)
+	}
+	if m.addsequence != nil {
+		fields = append(fields, billingauditlog.FieldSequence)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *BillingAuditLogMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case billingauditlog.FieldEntryTime:
+		return m.AddedEntryTime()
+	case billingauditlog.FieldExitTime:
+		return m.AddedExitTime()
+	case billingauditlog.FieldBaseAmount:
+		return m.AddedBaseAmount()
+	case billingauditlog.FieldDiscountAmount:
+		return m.AddedDiscountAmount()
+	case billingauditlog.FieldFinalAmount:
+		return m.AddedFinalAmount()
+	case billingauditlog.FieldSequence:
+		return m.AddedSequence()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BillingAuditLogMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case billingauditlog.FieldEntryTime:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddEntryTime(v)
+		return nil
+	case billingauditlog.FieldExitTime:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddExitTime(v)
+		return nil
+	case billingauditlog.FieldBaseAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBaseAmount(v)
+		return nil
+	case billingauditlog.FieldDiscountAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDiscountAmount(v)
+		return nil
+	case billingauditlog.FieldFinalAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFinalAmount(v)
+		return nil
+	case billingauditlog.FieldSequence:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSequence(v)
+		return nil
+	}
+	return fmt.Errorf("unknown BillingAuditLog numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *BillingAuditLogMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *BillingAuditLogMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *BillingAuditLogMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown BillingAuditLog nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *BillingAuditLogMutation) ResetField(name string) error {
+	switch name {
+	case billingauditlog.FieldTenantID:
+		m.ResetTenantID()
+		return nil
+	case billingauditlog.FieldLotID:
+		m.ResetLotID()
+		return nil
+	case billingauditlog.FieldRecordID:
+		m.ResetRecordID()
+		return nil
+	case billingauditlog.FieldPlateNumber:
+		m.ResetPlateNumber()
+		return nil
+	case billingauditlog.FieldVehicleType:
+		m.ResetVehicleType()
+		return nil
+	case billingauditlog.FieldEntryTime:
+		m.ResetEntryTime()
+		return nil
+	case billingauditlog.FieldExitTime:
+		m.ResetExitTime()
+		return nil
+	case billingauditlog.FieldBaseAmount:
+		m.ResetBaseAmount()
+		return nil
+	case billingauditlog.FieldDiscountAmount:
+		m.ResetDiscountAmount()
+		return nil
+	case billingauditlog.FieldFinalAmount:
+		m.ResetFinalAmount()
+		return nil
+	case billingauditlog.FieldDetailsJSON:
+		m.ResetDetailsJSON()
+		return nil
+	case billingauditlog.FieldRuleSnapshotJSON:
+		m.ResetRuleSnapshotJSON()
+		return nil
+	case billingauditlog.FieldInputJSON:
+		m.ResetInputJSON()
+		return nil
+	case billingauditlog.FieldSequence:
+		m.ResetSequence()
+		return nil
+	case billingauditlog.FieldPrevHash:
+		m.ResetPrevHash()
+		return nil
+	case billingauditlog.FieldHash:
+		m.ResetHash()
+		return nil
+	case billingauditlog.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown BillingAuditLog field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *BillingAuditLogMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *BillingAuditLogMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *BillingAuditLogMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *BillingAuditLogMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *BillingAuditLogMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *BillingAuditLogMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *BillingAuditLogMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown BillingAuditLog unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *BillingAuditLogMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown BillingAuditLog edge %s", name)
+}
 
 // BillingRuleMutation represents an operation that mutates the BillingRule nodes in the graph.
 type BillingRuleMutation struct {
