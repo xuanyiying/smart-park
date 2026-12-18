@@ -6,6 +6,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
+// BillingAppealTicket is the predicate function for billingappealticket builders.
+type BillingAppealTicket func(*sql.Selector)
+
 // BillingAuditLog is the predicate function for billingauditlog builders.
 type BillingAuditLog func(*sql.Selector)
 

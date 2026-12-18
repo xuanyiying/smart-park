@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingappealticket"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingauditlog"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingrule"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/schema"
@@ -15,6 +16,94 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	billingappealticketFields := schema.BillingAppealTicket{}.Fields()
+	_ = billingappealticketFields
+	// billingappealticketDescTicketNo is the schema descriptor for ticket_no field.
+	billingappealticketDescTicketNo := billingappealticketFields[2].Descriptor()
+	// billingappealticket.TicketNoValidator is a validator for the "ticket_no" field. It is called by the builders before save.
+	billingappealticket.TicketNoValidator = func() func(string) error {
+		validators := billingappealticketDescTicketNo.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(ticket_no string) error {
+			for _, fn := range fns {
+				if err := fn(ticket_no); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// billingappealticketDescRecordID is the schema descriptor for record_id field.
+	billingappealticketDescRecordID := billingappealticketFields[4].Descriptor()
+	// billingappealticket.RecordIDValidator is a validator for the "record_id" field. It is called by the builders before save.
+	billingappealticket.RecordIDValidator = func() func(string) error {
+		validators := billingappealticketDescRecordID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(record_id string) error {
+			for _, fn := range fns {
+				if err := fn(record_id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// billingappealticketDescPlateNumber is the schema descriptor for plate_number field.
+	billingappealticketDescPlateNumber := billingappealticketFields[5].Descriptor()
+	// billingappealticket.PlateNumberValidator is a validator for the "plate_number" field. It is called by the builders before save.
+	billingappealticket.PlateNumberValidator = billingappealticketDescPlateNumber.Validators[0].(func(string) error)
+	// billingappealticketDescStatus is the schema descriptor for status field.
+	billingappealticketDescStatus := billingappealticketFields[6].Descriptor()
+	// billingappealticket.DefaultStatus holds the default value on creation for the status field.
+	billingappealticket.DefaultStatus = billingappealticketDescStatus.Default.(string)
+	// billingappealticket.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	billingappealticket.StatusValidator = func() func(string) error {
+		validators := billingappealticketDescStatus.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(status string) error {
+			for _, fn := range fns {
+				if err := fn(status); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// billingappealticketDescPackageHash is the schema descriptor for package_hash field.
+	billingappealticketDescPackageHash := billingappealticketFields[9].Descriptor()
+	// billingappealticket.PackageHashValidator is a validator for the "package_hash" field. It is called by the builders before save.
+	billingappealticket.PackageHashValidator = billingappealticketDescPackageHash.Validators[0].(func(string) error)
+	// billingappealticketDescHandler is the schema descriptor for handler field.
+	billingappealticketDescHandler := billingappealticketFields[10].Descriptor()
+	// billingappealticket.DefaultHandler holds the default value on creation for the handler field.
+	billingappealticket.DefaultHandler = billingappealticketDescHandler.Default.(string)
+	// billingappealticket.HandlerValidator is a validator for the "handler" field. It is called by the builders before save.
+	billingappealticket.HandlerValidator = billingappealticketDescHandler.Validators[0].(func(string) error)
+	// billingappealticketDescResolution is the schema descriptor for resolution field.
+	billingappealticketDescResolution := billingappealticketFields[11].Descriptor()
+	// billingappealticket.DefaultResolution holds the default value on creation for the resolution field.
+	billingappealticket.DefaultResolution = billingappealticketDescResolution.Default.(string)
+	// billingappealticketDescCreatedAt is the schema descriptor for created_at field.
+	billingappealticketDescCreatedAt := billingappealticketFields[12].Descriptor()
+	// billingappealticket.DefaultCreatedAt holds the default value on creation for the created_at field.
+	billingappealticket.DefaultCreatedAt = billingappealticketDescCreatedAt.Default.(func() time.Time)
+	// billingappealticketDescUpdatedAt is the schema descriptor for updated_at field.
+	billingappealticketDescUpdatedAt := billingappealticketFields[13].Descriptor()
+	// billingappealticket.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	billingappealticket.DefaultUpdatedAt = billingappealticketDescUpdatedAt.Default.(func() time.Time)
+	// billingappealticketDescID is the schema descriptor for id field.
+	billingappealticketDescID := billingappealticketFields[0].Descriptor()
+	// billingappealticket.DefaultID holds the default value on creation for the id field.
+	billingappealticket.DefaultID = billingappealticketDescID.Default.(func() uuid.UUID)
 	billingauditlogFields := schema.BillingAuditLog{}.Fields()
 	_ = billingauditlogFields
 	// billingauditlogDescRecordID is the schema descriptor for record_id field.

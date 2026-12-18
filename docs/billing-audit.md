@@ -195,8 +195,8 @@ go build ./...                    # 全项目构建通过
 | `internal/billing/biz/audit*_test.go`、`data/audit_test.go` | 新增：单元 + 集成测试 |
 | `go.mod` / `go.sum` | 新增纯 Go SQLite 驱动（仅测试用） |
 
-## 8. 后续建议（非本次范围）
+## 8. 后续建议
 
-- 账单申诉工单：基于 `recordId` 一键导出审计包（明细+快照+链校验结果）。
+- ✅ 账单申诉工单：基于 `recordId` 一键导出审计包（明细+快照+链校验结果）——**已实现，见 [docs/appeal-ticket.md](appeal-ticket.md)**。
 - 审计链定期巡检：定时任务调用 `VerifyAuditChain`，异常告警。
 - 边缘自治：断网时本地缓存计费与审计，恢复后补传并对齐链头。

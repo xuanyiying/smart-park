@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
+	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingappealticket"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingauditlog"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingrule"
 )
@@ -24,6 +25,8 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
+	// BillingAppealTicket is the client for interacting with the BillingAppealTicket builders.
+	BillingAppealTicket *BillingAppealTicketClient
 	// BillingAuditLog is the client for interacting with the BillingAuditLog builders.
 	BillingAuditLog *BillingAuditLogClient
 	// BillingRule is the client for interacting with the BillingRule builders.
@@ -39,6 +42,7 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
+	c.BillingAppealTicket = NewBillingAppealTicketClient(c.config)
 	c.BillingAuditLog = NewBillingAuditLogClient(c.config)
 	c.BillingRule = NewBillingRuleClient(c.config)
 }
@@ -131,10 +135,11 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:             ctx,
-		config:          cfg,
-		BillingAuditLog: NewBillingAuditLogClient(cfg),
-		BillingRule:     NewBillingRuleClient(cfg),
+		ctx:                 ctx,
+		config:              cfg,
+		BillingAppealTicket: NewBillingAppealTicketClient(cfg),
+		BillingAuditLog:     NewBillingAuditLogClient(cfg),
+		BillingRule:         NewBillingRuleClient(cfg),
 	}, nil
 }
 
@@ -152,17 +157,18 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:             ctx,
-		config:          cfg,
-		BillingAuditLog: NewBillingAuditLogClient(cfg),
-		BillingRule:     NewBillingRuleClient(cfg),
+		ctx:                 ctx,
+		config:              cfg,
+		BillingAppealTicket: NewBillingAppealTicketClient(cfg),
+		BillingAuditLog:     NewBillingAuditLogClient(cfg),
+		BillingRule:         NewBillingRuleClient(cfg),
 	}, nil
 }
 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		BillingAuditLog.
+//		BillingAppealTicket.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -184,6 +190,7 @@ func (c *Client) Close() error {
 // Use adds the mutation hooks to all the entity clients.
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
+	c.BillingAppealTicket.Use(hooks...)
 	c.BillingAuditLog.Use(hooks...)
 	c.BillingRule.Use(hooks...)
 }
@@ -191,6 +198,7 @@ func (c *Client) Use(hooks ...Hook) {
 // Intercept adds the query interceptors to all the entity clients.
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
+	c.BillingAppealTicket.Intercept(interceptors...)
 	c.BillingAuditLog.Intercept(interceptors...)
 	c.BillingRule.Intercept(interceptors...)
 }
@@ -198,12 +206,147 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
+	case *BillingAppealTicketMutation:
+		return c.BillingAppealTicket.mutate(ctx, m)
 	case *BillingAuditLogMutation:
 		return c.BillingAuditLog.mutate(ctx, m)
 	case *BillingRuleMutation:
 		return c.BillingRule.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
+	}
+}
+
+// BillingAppealTicketClient is a client for the BillingAppealTicket schema.
+type BillingAppealTicketClient struct {
+	config
+}
+
+// NewBillingAppealTicketClient returns a client for the BillingAppealTicket from the given config.
+func NewBillingAppealTicketClient(c config) *BillingAppealTicketClient {
+	return &BillingAppealTicketClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `billingappealticket.Hooks(f(g(h())))`.
+func (c *BillingAppealTicketClient) Use(hooks ...Hook) {
+	c.hooks.BillingAppealTicket = append(c.hooks.BillingAppealTicket, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `billingappealticket.Intercept(f(g(h())))`.
+func (c *BillingAppealTicketClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BillingAppealTicket = append(c.inters.BillingAppealTicket, interceptors...)
+}
+
+// Create returns a builder for creating a BillingAppealTicket entity.
+func (c *BillingAppealTicketClient) Create() *BillingAppealTicketCreate {
+	mutation := newBillingAppealTicketMutation(c.config, OpCreate)
+	return &BillingAppealTicketCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BillingAppealTicket entities.
+func (c *BillingAppealTicketClient) CreateBulk(builders ...*BillingAppealTicketCreate) *BillingAppealTicketCreateBulk {
+	return &BillingAppealTicketCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BillingAppealTicketClient) MapCreateBulk(slice any, setFunc func(*BillingAppealTicketCreate, int)) *BillingAppealTicketCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BillingAppealTicketCreateBulk{err: fmt.Errorf("calling to BillingAppealTicketClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BillingAppealTicketCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BillingAppealTicketCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BillingAppealTicket.
+func (c *BillingAppealTicketClient) Update() *BillingAppealTicketUpdate {
+	mutation := newBillingAppealTicketMutation(c.config, OpUpdate)
+	return &BillingAppealTicketUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BillingAppealTicketClient) UpdateOne(_m *BillingAppealTicket) *BillingAppealTicketUpdateOne {
+	mutation := newBillingAppealTicketMutation(c.config, OpUpdateOne, withBillingAppealTicket(_m))
+	return &BillingAppealTicketUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BillingAppealTicketClient) UpdateOneID(id uuid.UUID) *BillingAppealTicketUpdateOne {
+	mutation := newBillingAppealTicketMutation(c.config, OpUpdateOne, withBillingAppealTicketID(id))
+	return &BillingAppealTicketUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BillingAppealTicket.
+func (c *BillingAppealTicketClient) Delete() *BillingAppealTicketDelete {
+	mutation := newBillingAppealTicketMutation(c.config, OpDelete)
+	return &BillingAppealTicketDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BillingAppealTicketClient) DeleteOne(_m *BillingAppealTicket) *BillingAppealTicketDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BillingAppealTicketClient) DeleteOneID(id uuid.UUID) *BillingAppealTicketDeleteOne {
+	builder := c.Delete().Where(billingappealticket.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &BillingAppealTicketDeleteOne{builder}
+}
+
+// Query returns a query builder for BillingAppealTicket.
+func (c *BillingAppealTicketClient) Query() *BillingAppealTicketQuery {
+	return &BillingAppealTicketQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBillingAppealTicket},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BillingAppealTicket entity by its id.
+func (c *BillingAppealTicketClient) Get(ctx context.Context, id uuid.UUID) (*BillingAppealTicket, error) {
+	return c.Query().Where(billingappealticket.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BillingAppealTicketClient) GetX(ctx context.Context, id uuid.UUID) *BillingAppealTicket {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *BillingAppealTicketClient) Hooks() []Hook {
+	return c.hooks.BillingAppealTicket
+}
+
+// Interceptors returns the client interceptors.
+func (c *BillingAppealTicketClient) Interceptors() []Interceptor {
+	return c.inters.BillingAppealTicket
+}
+
+func (c *BillingAppealTicketClient) mutate(ctx context.Context, m *BillingAppealTicketMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BillingAppealTicketCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BillingAppealTicketUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BillingAppealTicketUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BillingAppealTicketDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BillingAppealTicket mutation op: %q", m.Op())
 	}
 }
 
@@ -476,9 +619,9 @@ func (c *BillingRuleClient) mutate(ctx context.Context, m *BillingRuleMutation) 
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		BillingAuditLog, BillingRule []ent.Hook
+		BillingAppealTicket, BillingAuditLog, BillingRule []ent.Hook
 	}
 	inters struct {
-		BillingAuditLog, BillingRule []ent.Interceptor
+		BillingAppealTicket, BillingAuditLog, BillingRule []ent.Interceptor
 	}
 )

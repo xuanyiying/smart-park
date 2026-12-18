@@ -19,15 +19,20 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	BillingService_CalculateFee_FullMethodName      = "/api.billing.v1.BillingService/CalculateFee"
-	BillingService_CreateBillingRule_FullMethodName = "/api.billing.v1.BillingService/CreateBillingRule"
-	BillingService_UpdateBillingRule_FullMethodName = "/api.billing.v1.BillingService/UpdateBillingRule"
-	BillingService_DeleteBillingRule_FullMethodName = "/api.billing.v1.BillingService/DeleteBillingRule"
-	BillingService_GetBillingRules_FullMethodName   = "/api.billing.v1.BillingService/GetBillingRules"
-	BillingService_TestBillingRule_FullMethodName   = "/api.billing.v1.BillingService/TestBillingRule"
-	BillingService_GetBillDetail_FullMethodName     = "/api.billing.v1.BillingService/GetBillDetail"
-	BillingService_ListAuditLogs_FullMethodName     = "/api.billing.v1.BillingService/ListAuditLogs"
-	BillingService_VerifyAuditChain_FullMethodName  = "/api.billing.v1.BillingService/VerifyAuditChain"
+	BillingService_CalculateFee_FullMethodName             = "/api.billing.v1.BillingService/CalculateFee"
+	BillingService_CreateBillingRule_FullMethodName        = "/api.billing.v1.BillingService/CreateBillingRule"
+	BillingService_UpdateBillingRule_FullMethodName        = "/api.billing.v1.BillingService/UpdateBillingRule"
+	BillingService_DeleteBillingRule_FullMethodName        = "/api.billing.v1.BillingService/DeleteBillingRule"
+	BillingService_GetBillingRules_FullMethodName          = "/api.billing.v1.BillingService/GetBillingRules"
+	BillingService_TestBillingRule_FullMethodName          = "/api.billing.v1.BillingService/TestBillingRule"
+	BillingService_GetBillDetail_FullMethodName            = "/api.billing.v1.BillingService/GetBillDetail"
+	BillingService_ListAuditLogs_FullMethodName            = "/api.billing.v1.BillingService/ListAuditLogs"
+	BillingService_VerifyAuditChain_FullMethodName         = "/api.billing.v1.BillingService/VerifyAuditChain"
+	BillingService_CreateAppealTicket_FullMethodName       = "/api.billing.v1.BillingService/CreateAppealTicket"
+	BillingService_GetAppealTicket_FullMethodName          = "/api.billing.v1.BillingService/GetAppealTicket"
+	BillingService_ListAppealTickets_FullMethodName        = "/api.billing.v1.BillingService/ListAppealTickets"
+	BillingService_UpdateAppealTicketStatus_FullMethodName = "/api.billing.v1.BillingService/UpdateAppealTicketStatus"
+	BillingService_ExportAppealPackage_FullMethodName      = "/api.billing.v1.BillingService/ExportAppealPackage"
 )
 
 // BillingServiceClient is the client API for BillingService service.
@@ -48,6 +53,17 @@ type BillingServiceClient interface {
 	ListAuditLogs(ctx context.Context, in *ListAuditLogsRequest, opts ...grpc.CallOption) (*ListAuditLogsResponse, error)
 	// VerifyAuditChain checks the tamper-evident hash chain for a parking lot.
 	VerifyAuditChain(ctx context.Context, in *VerifyAuditChainRequest, opts ...grpc.CallOption) (*VerifyAuditChainResponse, error)
+	// CreateAppealTicket freezes an audit package for a bill and opens a dispute.
+	CreateAppealTicket(ctx context.Context, in *CreateAppealTicketRequest, opts ...grpc.CallOption) (*CreateAppealTicketResponse, error)
+	// GetAppealTicket returns one ticket by its ticket number.
+	GetAppealTicket(ctx context.Context, in *GetAppealTicketRequest, opts ...grpc.CallOption) (*GetAppealTicketResponse, error)
+	// ListAppealTickets returns a filtered, paginated ticket list.
+	ListAppealTickets(ctx context.Context, in *ListAppealTicketsRequest, opts ...grpc.CallOption) (*ListAppealTicketsResponse, error)
+	// UpdateAppealTicketStatus moves a ticket through its lifecycle.
+	UpdateAppealTicketStatus(ctx context.Context, in *UpdateAppealTicketStatusRequest, opts ...grpc.CallOption) (*UpdateAppealTicketStatusResponse, error)
+	// ExportAppealPackage returns the frozen evidence package plus a seal check
+	// and a ready-to-attach Markdown report (the "one-click export").
+	ExportAppealPackage(ctx context.Context, in *ExportAppealPackageRequest, opts ...grpc.CallOption) (*ExportAppealPackageResponse, error)
 }
 
 type billingServiceClient struct {
@@ -148,6 +164,56 @@ func (c *billingServiceClient) VerifyAuditChain(ctx context.Context, in *VerifyA
 	return out, nil
 }
 
+func (c *billingServiceClient) CreateAppealTicket(ctx context.Context, in *CreateAppealTicketRequest, opts ...grpc.CallOption) (*CreateAppealTicketResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateAppealTicketResponse)
+	err := c.cc.Invoke(ctx, BillingService_CreateAppealTicket_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *billingServiceClient) GetAppealTicket(ctx context.Context, in *GetAppealTicketRequest, opts ...grpc.CallOption) (*GetAppealTicketResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAppealTicketResponse)
+	err := c.cc.Invoke(ctx, BillingService_GetAppealTicket_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *billingServiceClient) ListAppealTickets(ctx context.Context, in *ListAppealTicketsRequest, opts ...grpc.CallOption) (*ListAppealTicketsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAppealTicketsResponse)
+	err := c.cc.Invoke(ctx, BillingService_ListAppealTickets_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *billingServiceClient) UpdateAppealTicketStatus(ctx context.Context, in *UpdateAppealTicketStatusRequest, opts ...grpc.CallOption) (*UpdateAppealTicketStatusResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateAppealTicketStatusResponse)
+	err := c.cc.Invoke(ctx, BillingService_UpdateAppealTicketStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *billingServiceClient) ExportAppealPackage(ctx context.Context, in *ExportAppealPackageRequest, opts ...grpc.CallOption) (*ExportAppealPackageResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ExportAppealPackageResponse)
+	err := c.cc.Invoke(ctx, BillingService_ExportAppealPackage_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // BillingServiceServer is the server API for BillingService service.
 // All implementations must embed UnimplementedBillingServiceServer
 // for forward compatibility.
@@ -166,6 +232,17 @@ type BillingServiceServer interface {
 	ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsResponse, error)
 	// VerifyAuditChain checks the tamper-evident hash chain for a parking lot.
 	VerifyAuditChain(context.Context, *VerifyAuditChainRequest) (*VerifyAuditChainResponse, error)
+	// CreateAppealTicket freezes an audit package for a bill and opens a dispute.
+	CreateAppealTicket(context.Context, *CreateAppealTicketRequest) (*CreateAppealTicketResponse, error)
+	// GetAppealTicket returns one ticket by its ticket number.
+	GetAppealTicket(context.Context, *GetAppealTicketRequest) (*GetAppealTicketResponse, error)
+	// ListAppealTickets returns a filtered, paginated ticket list.
+	ListAppealTickets(context.Context, *ListAppealTicketsRequest) (*ListAppealTicketsResponse, error)
+	// UpdateAppealTicketStatus moves a ticket through its lifecycle.
+	UpdateAppealTicketStatus(context.Context, *UpdateAppealTicketStatusRequest) (*UpdateAppealTicketStatusResponse, error)
+	// ExportAppealPackage returns the frozen evidence package plus a seal check
+	// and a ready-to-attach Markdown report (the "one-click export").
+	ExportAppealPackage(context.Context, *ExportAppealPackageRequest) (*ExportAppealPackageResponse, error)
 	mustEmbedUnimplementedBillingServiceServer()
 }
 
@@ -202,6 +279,21 @@ func (UnimplementedBillingServiceServer) ListAuditLogs(context.Context, *ListAud
 }
 func (UnimplementedBillingServiceServer) VerifyAuditChain(context.Context, *VerifyAuditChainRequest) (*VerifyAuditChainResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method VerifyAuditChain not implemented")
+}
+func (UnimplementedBillingServiceServer) CreateAppealTicket(context.Context, *CreateAppealTicketRequest) (*CreateAppealTicketResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateAppealTicket not implemented")
+}
+func (UnimplementedBillingServiceServer) GetAppealTicket(context.Context, *GetAppealTicketRequest) (*GetAppealTicketResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAppealTicket not implemented")
+}
+func (UnimplementedBillingServiceServer) ListAppealTickets(context.Context, *ListAppealTicketsRequest) (*ListAppealTicketsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAppealTickets not implemented")
+}
+func (UnimplementedBillingServiceServer) UpdateAppealTicketStatus(context.Context, *UpdateAppealTicketStatusRequest) (*UpdateAppealTicketStatusResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateAppealTicketStatus not implemented")
+}
+func (UnimplementedBillingServiceServer) ExportAppealPackage(context.Context, *ExportAppealPackageRequest) (*ExportAppealPackageResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExportAppealPackage not implemented")
 }
 func (UnimplementedBillingServiceServer) mustEmbedUnimplementedBillingServiceServer() {}
 func (UnimplementedBillingServiceServer) testEmbeddedByValue()                        {}
@@ -386,6 +478,96 @@ func _BillingService_VerifyAuditChain_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _BillingService_CreateAppealTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateAppealTicketRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BillingServiceServer).CreateAppealTicket(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BillingService_CreateAppealTicket_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BillingServiceServer).CreateAppealTicket(ctx, req.(*CreateAppealTicketRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BillingService_GetAppealTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAppealTicketRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BillingServiceServer).GetAppealTicket(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BillingService_GetAppealTicket_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BillingServiceServer).GetAppealTicket(ctx, req.(*GetAppealTicketRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BillingService_ListAppealTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAppealTicketsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BillingServiceServer).ListAppealTickets(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BillingService_ListAppealTickets_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BillingServiceServer).ListAppealTickets(ctx, req.(*ListAppealTicketsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BillingService_UpdateAppealTicketStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateAppealTicketStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BillingServiceServer).UpdateAppealTicketStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BillingService_UpdateAppealTicketStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BillingServiceServer).UpdateAppealTicketStatus(ctx, req.(*UpdateAppealTicketStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BillingService_ExportAppealPackage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportAppealPackageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BillingServiceServer).ExportAppealPackage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BillingService_ExportAppealPackage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BillingServiceServer).ExportAppealPackage(ctx, req.(*ExportAppealPackageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // BillingService_ServiceDesc is the grpc.ServiceDesc for BillingService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -428,6 +610,26 @@ var BillingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "VerifyAuditChain",
 			Handler:    _BillingService_VerifyAuditChain_Handler,
+		},
+		{
+			MethodName: "CreateAppealTicket",
+			Handler:    _BillingService_CreateAppealTicket_Handler,
+		},
+		{
+			MethodName: "GetAppealTicket",
+			Handler:    _BillingService_GetAppealTicket_Handler,
+		},
+		{
+			MethodName: "ListAppealTickets",
+			Handler:    _BillingService_ListAppealTickets_Handler,
+		},
+		{
+			MethodName: "UpdateAppealTicketStatus",
+			Handler:    _BillingService_UpdateAppealTicketStatus_Handler,
+		},
+		{
+			MethodName: "ExportAppealPackage",
+			Handler:    _BillingService_ExportAppealPackage_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

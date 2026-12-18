@@ -151,3 +151,4 @@ All core services are implemented with real integrations (WeChat APIv3 signature
 | Admin Refund Approvals / RBAC | 🚧 Planned | Designed in docs, not implemented in code |
 | Admin Web Frontend | ✅ Complete | `web/` Next.js dashboard |
 | Billing Transparency & Audit | ✅ Complete | Step-by-step fee details, rule snapshots, tamper-evident SHA-256 audit chain, query/verify APIs. See [docs/billing-audit.md](docs/billing-audit.md) |
+| Billing Appeal Tickets | ✅ Complete | Dispute tickets with frozen evidence package (details + rule/input snapshots + chain verification), SHA-256 seal, status workflow, one-click Markdown export. See [docs/appeal-ticket.md](docs/appeal-ticket.md) |

@@ -1970,6 +1970,1093 @@ func (x *TestBillingRuleResponse) GetDuration() float64 {
 	return 0
 }
 
+type CreateAppealTicketRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RecordId      string                 `protobuf:"bytes,1,opt,name=recordId,proto3" json:"recordId,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`           // 申诉理由
+	PlateNumber   string                 `protobuf:"bytes,3,opt,name=plateNumber,proto3" json:"plateNumber,omitempty"` // optional hint; taken from audit record when present
+	TenantId      string                 `protobuf:"bytes,4,opt,name=tenantId,proto3" json:"tenantId,omitempty"`       // optional; from context when empty
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateAppealTicketRequest) Reset() {
+	*x = CreateAppealTicketRequest{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateAppealTicketRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateAppealTicketRequest) ProtoMessage() {}
+
+func (x *CreateAppealTicketRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateAppealTicketRequest.ProtoReflect.Descriptor instead.
+func (*CreateAppealTicketRequest) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *CreateAppealTicketRequest) GetRecordId() string {
+	if x != nil {
+		return x.RecordId
+	}
+	return ""
+}
+
+func (x *CreateAppealTicketRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *CreateAppealTicketRequest) GetPlateNumber() string {
+	if x != nil {
+		return x.PlateNumber
+	}
+	return ""
+}
+
+func (x *CreateAppealTicketRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+type CreateAppealTicketResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Data          *AppealTicket          `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateAppealTicketResponse) Reset() {
+	*x = CreateAppealTicketResponse{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateAppealTicketResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateAppealTicketResponse) ProtoMessage() {}
+
+func (x *CreateAppealTicketResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateAppealTicketResponse.ProtoReflect.Descriptor instead.
+func (*CreateAppealTicketResponse) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *CreateAppealTicketResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *CreateAppealTicketResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *CreateAppealTicketResponse) GetData() *AppealTicket {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// AppealTicket is the wire representation of a dispute ticket.
+type AppealTicket struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	TenantId      string                 `protobuf:"bytes,2,opt,name=tenantId,proto3" json:"tenantId,omitempty"`
+	TicketNo      string                 `protobuf:"bytes,3,opt,name=ticketNo,proto3" json:"ticketNo,omitempty"`
+	RecordId      string                 `protobuf:"bytes,4,opt,name=recordId,proto3" json:"recordId,omitempty"`
+	LotId         string                 `protobuf:"bytes,5,opt,name=lotId,proto3" json:"lotId,omitempty"`
+	PlateNumber   string                 `protobuf:"bytes,6,opt,name=plateNumber,proto3" json:"plateNumber,omitempty"`
+	Status        string                 `protobuf:"bytes,7,opt,name=status,proto3" json:"status,omitempty"` // PENDING | IN_REVIEW | RESOLVED | REJECTED
+	Reason        string                 `protobuf:"bytes,8,opt,name=reason,proto3" json:"reason,omitempty"`
+	PackageHash   string                 `protobuf:"bytes,9,opt,name=packageHash,proto3" json:"packageHash,omitempty"`
+	Handler       string                 `protobuf:"bytes,10,opt,name=handler,proto3" json:"handler,omitempty"`
+	Resolution    string                 `protobuf:"bytes,11,opt,name=resolution,proto3" json:"resolution,omitempty"`
+	CreatedAt     string                 `protobuf:"bytes,12,opt,name=createdAt,proto3" json:"createdAt,omitempty"`   // RFC3339
+	UpdatedAt     string                 `protobuf:"bytes,13,opt,name=updatedAt,proto3" json:"updatedAt,omitempty"`   // RFC3339
+	ResolvedAt    string                 `protobuf:"bytes,14,opt,name=resolvedAt,proto3" json:"resolvedAt,omitempty"` // RFC3339, empty when open
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AppealTicket) Reset() {
+	*x = AppealTicket{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AppealTicket) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AppealTicket) ProtoMessage() {}
+
+func (x *AppealTicket) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AppealTicket.ProtoReflect.Descriptor instead.
+func (*AppealTicket) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *AppealTicket) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetTicketNo() string {
+	if x != nil {
+		return x.TicketNo
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetRecordId() string {
+	if x != nil {
+		return x.RecordId
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetLotId() string {
+	if x != nil {
+		return x.LotId
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetPlateNumber() string {
+	if x != nil {
+		return x.PlateNumber
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetPackageHash() string {
+	if x != nil {
+		return x.PackageHash
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetHandler() string {
+	if x != nil {
+		return x.Handler
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetResolution() string {
+	if x != nil {
+		return x.Resolution
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetUpdatedAt() string {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return ""
+}
+
+func (x *AppealTicket) GetResolvedAt() string {
+	if x != nil {
+		return x.ResolvedAt
+	}
+	return ""
+}
+
+type GetAppealTicketRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TicketNo      string                 `protobuf:"bytes,1,opt,name=ticketNo,proto3" json:"ticketNo,omitempty"`
+	TenantId      string                 `protobuf:"bytes,2,opt,name=tenantId,proto3" json:"tenantId,omitempty"` // optional; from context when empty
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAppealTicketRequest) Reset() {
+	*x = GetAppealTicketRequest{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAppealTicketRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAppealTicketRequest) ProtoMessage() {}
+
+func (x *GetAppealTicketRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAppealTicketRequest.ProtoReflect.Descriptor instead.
+func (*GetAppealTicketRequest) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *GetAppealTicketRequest) GetTicketNo() string {
+	if x != nil {
+		return x.TicketNo
+	}
+	return ""
+}
+
+func (x *GetAppealTicketRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+type GetAppealTicketResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Data          *AppealTicket          `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAppealTicketResponse) Reset() {
+	*x = GetAppealTicketResponse{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAppealTicketResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAppealTicketResponse) ProtoMessage() {}
+
+func (x *GetAppealTicketResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAppealTicketResponse.ProtoReflect.Descriptor instead.
+func (*GetAppealTicketResponse) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *GetAppealTicketResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *GetAppealTicketResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *GetAppealTicketResponse) GetData() *AppealTicket {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type ListAppealTicketsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenantId      string                 `protobuf:"bytes,1,opt,name=tenantId,proto3" json:"tenantId,omitempty"`       // optional; from context when empty
+	Status        string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`           // optional filter
+	RecordId      string                 `protobuf:"bytes,3,opt,name=recordId,proto3" json:"recordId,omitempty"`       // optional filter
+	PlateNumber   string                 `protobuf:"bytes,4,opt,name=plateNumber,proto3" json:"plateNumber,omitempty"` // optional filter
+	From          int64                  `protobuf:"varint,5,opt,name=from,proto3" json:"from,omitempty"`              // optional unix-seconds lower bound (created_at)
+	To            int64                  `protobuf:"varint,6,opt,name=to,proto3" json:"to,omitempty"`                  // optional unix-seconds upper bound
+	Page          int32                  `protobuf:"varint,7,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize      int32                  `protobuf:"varint,8,opt,name=pageSize,proto3" json:"pageSize,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAppealTicketsRequest) Reset() {
+	*x = ListAppealTicketsRequest{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAppealTicketsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAppealTicketsRequest) ProtoMessage() {}
+
+func (x *ListAppealTicketsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAppealTicketsRequest.ProtoReflect.Descriptor instead.
+func (*ListAppealTicketsRequest) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *ListAppealTicketsRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *ListAppealTicketsRequest) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *ListAppealTicketsRequest) GetRecordId() string {
+	if x != nil {
+		return x.RecordId
+	}
+	return ""
+}
+
+func (x *ListAppealTicketsRequest) GetPlateNumber() string {
+	if x != nil {
+		return x.PlateNumber
+	}
+	return ""
+}
+
+func (x *ListAppealTicketsRequest) GetFrom() int64 {
+	if x != nil {
+		return x.From
+	}
+	return 0
+}
+
+func (x *ListAppealTicketsRequest) GetTo() int64 {
+	if x != nil {
+		return x.To
+	}
+	return 0
+}
+
+func (x *ListAppealTicketsRequest) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListAppealTicketsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+type ListAppealTicketsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Data          []*AppealTicket        `protobuf:"bytes,3,rep,name=data,proto3" json:"data,omitempty"`
+	Total         int64                  `protobuf:"varint,4,opt,name=total,proto3" json:"total,omitempty"`
+	Page          int32                  `protobuf:"varint,5,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize      int32                  `protobuf:"varint,6,opt,name=pageSize,proto3" json:"pageSize,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAppealTicketsResponse) Reset() {
+	*x = ListAppealTicketsResponse{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAppealTicketsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAppealTicketsResponse) ProtoMessage() {}
+
+func (x *ListAppealTicketsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAppealTicketsResponse.ProtoReflect.Descriptor instead.
+func (*ListAppealTicketsResponse) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *ListAppealTicketsResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ListAppealTicketsResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *ListAppealTicketsResponse) GetData() []*AppealTicket {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *ListAppealTicketsResponse) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *ListAppealTicketsResponse) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListAppealTicketsResponse) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+type UpdateAppealTicketStatusRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TicketNo      string                 `protobuf:"bytes,1,opt,name=ticketNo,proto3" json:"ticketNo,omitempty"`
+	Status        string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`         // target status
+	Handler       string                 `protobuf:"bytes,3,opt,name=handler,proto3" json:"handler,omitempty"`       // optional handler name
+	Resolution    string                 `protobuf:"bytes,4,opt,name=resolution,proto3" json:"resolution,omitempty"` // required when closing (RESOLVED/REJECTED)
+	TenantId      string                 `protobuf:"bytes,5,opt,name=tenantId,proto3" json:"tenantId,omitempty"`     // optional; from context when empty
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateAppealTicketStatusRequest) Reset() {
+	*x = UpdateAppealTicketStatusRequest{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateAppealTicketStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateAppealTicketStatusRequest) ProtoMessage() {}
+
+func (x *UpdateAppealTicketStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateAppealTicketStatusRequest.ProtoReflect.Descriptor instead.
+func (*UpdateAppealTicketStatusRequest) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *UpdateAppealTicketStatusRequest) GetTicketNo() string {
+	if x != nil {
+		return x.TicketNo
+	}
+	return ""
+}
+
+func (x *UpdateAppealTicketStatusRequest) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *UpdateAppealTicketStatusRequest) GetHandler() string {
+	if x != nil {
+		return x.Handler
+	}
+	return ""
+}
+
+func (x *UpdateAppealTicketStatusRequest) GetResolution() string {
+	if x != nil {
+		return x.Resolution
+	}
+	return ""
+}
+
+func (x *UpdateAppealTicketStatusRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+type UpdateAppealTicketStatusResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Data          *AppealTicket          `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateAppealTicketStatusResponse) Reset() {
+	*x = UpdateAppealTicketStatusResponse{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateAppealTicketStatusResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateAppealTicketStatusResponse) ProtoMessage() {}
+
+func (x *UpdateAppealTicketStatusResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateAppealTicketStatusResponse.ProtoReflect.Descriptor instead.
+func (*UpdateAppealTicketStatusResponse) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *UpdateAppealTicketStatusResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *UpdateAppealTicketStatusResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *UpdateAppealTicketStatusResponse) GetData() *AppealTicket {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type ExportAppealPackageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TicketNo      string                 `protobuf:"bytes,1,opt,name=ticketNo,proto3" json:"ticketNo,omitempty"`
+	TenantId      string                 `protobuf:"bytes,2,opt,name=tenantId,proto3" json:"tenantId,omitempty"` // optional; from context when empty
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportAppealPackageRequest) Reset() {
+	*x = ExportAppealPackageRequest{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportAppealPackageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportAppealPackageRequest) ProtoMessage() {}
+
+func (x *ExportAppealPackageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportAppealPackageRequest.ProtoReflect.Descriptor instead.
+func (*ExportAppealPackageRequest) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *ExportAppealPackageRequest) GetTicketNo() string {
+	if x != nil {
+		return x.TicketNo
+	}
+	return ""
+}
+
+func (x *ExportAppealPackageRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+// AppealAuditRef is one hash-chained record referenced by the frozen package.
+type AppealAuditRef struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sequence      int64                  `protobuf:"varint,1,opt,name=sequence,proto3" json:"sequence,omitempty"`
+	Hash          string                 `protobuf:"bytes,2,opt,name=hash,proto3" json:"hash,omitempty"`
+	PrevHash      string                 `protobuf:"bytes,3,opt,name=prevHash,proto3" json:"prevHash,omitempty"`
+	HashValid     bool                   `protobuf:"varint,4,opt,name=hashValid,proto3" json:"hashValid,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AppealAuditRef) Reset() {
+	*x = AppealAuditRef{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AppealAuditRef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AppealAuditRef) ProtoMessage() {}
+
+func (x *AppealAuditRef) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AppealAuditRef.ProtoReflect.Descriptor instead.
+func (*AppealAuditRef) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *AppealAuditRef) GetSequence() int64 {
+	if x != nil {
+		return x.Sequence
+	}
+	return 0
+}
+
+func (x *AppealAuditRef) GetHash() string {
+	if x != nil {
+		return x.Hash
+	}
+	return ""
+}
+
+func (x *AppealAuditRef) GetPrevHash() string {
+	if x != nil {
+		return x.PrevHash
+	}
+	return ""
+}
+
+func (x *AppealAuditRef) GetHashValid() bool {
+	if x != nil {
+		return x.HashValid
+	}
+	return false
+}
+
+// AppealPackage is the frozen, self-contained evidence bundle.
+type AppealPackage struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PackageVersion string                 `protobuf:"bytes,1,opt,name=packageVersion,proto3" json:"packageVersion,omitempty"`
+	TicketNo       string                 `protobuf:"bytes,2,opt,name=ticketNo,proto3" json:"ticketNo,omitempty"`
+	RecordId       string                 `protobuf:"bytes,3,opt,name=recordId,proto3" json:"recordId,omitempty"`
+	LotId          string                 `protobuf:"bytes,4,opt,name=lotId,proto3" json:"lotId,omitempty"`
+	PlateNumber    string                 `protobuf:"bytes,5,opt,name=plateNumber,proto3" json:"plateNumber,omitempty"`
+	VehicleType    string                 `protobuf:"bytes,6,opt,name=vehicleType,proto3" json:"vehicleType,omitempty"`
+	GeneratedAt    string                 `protobuf:"bytes,7,opt,name=generatedAt,proto3" json:"generatedAt,omitempty"` // RFC3339
+	EntryTime      int64                  `protobuf:"varint,8,opt,name=entryTime,proto3" json:"entryTime,omitempty"`
+	ExitTime       int64                  `protobuf:"varint,9,opt,name=exitTime,proto3" json:"exitTime,omitempty"`
+	BaseAmount     int64                  `protobuf:"varint,10,opt,name=baseAmount,proto3" json:"baseAmount,omitempty"`
+	DiscountAmount int64                  `protobuf:"varint,11,opt,name=discountAmount,proto3" json:"discountAmount,omitempty"`
+	FinalAmount    int64                  `protobuf:"varint,12,opt,name=finalAmount,proto3" json:"finalAmount,omitempty"`
+	Details        []*FeeDetail           `protobuf:"bytes,13,rep,name=details,proto3" json:"details,omitempty"`
+	RuleSnapshots  []*RuleSnapshot        `protobuf:"bytes,14,rep,name=ruleSnapshots,proto3" json:"ruleSnapshots,omitempty"`
+	InputJson      string                 `protobuf:"bytes,15,opt,name=inputJson,proto3" json:"inputJson,omitempty"` // frozen calculation input snapshot
+	Chain          *ChainVerification     `protobuf:"bytes,16,opt,name=chain,proto3" json:"chain,omitempty"`         // hash-chain check at creation time
+	AuditTrail     []*AppealAuditRef      `protobuf:"bytes,17,rep,name=auditTrail,proto3" json:"auditTrail,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AppealPackage) Reset() {
+	*x = AppealPackage{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AppealPackage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AppealPackage) ProtoMessage() {}
+
+func (x *AppealPackage) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AppealPackage.ProtoReflect.Descriptor instead.
+func (*AppealPackage) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *AppealPackage) GetPackageVersion() string {
+	if x != nil {
+		return x.PackageVersion
+	}
+	return ""
+}
+
+func (x *AppealPackage) GetTicketNo() string {
+	if x != nil {
+		return x.TicketNo
+	}
+	return ""
+}
+
+func (x *AppealPackage) GetRecordId() string {
+	if x != nil {
+		return x.RecordId
+	}
+	return ""
+}
+
+func (x *AppealPackage) GetLotId() string {
+	if x != nil {
+		return x.LotId
+	}
+	return ""
+}
+
+func (x *AppealPackage) GetPlateNumber() string {
+	if x != nil {
+		return x.PlateNumber
+	}
+	return ""
+}
+
+func (x *AppealPackage) GetVehicleType() string {
+	if x != nil {
+		return x.VehicleType
+	}
+	return ""
+}
+
+func (x *AppealPackage) GetGeneratedAt() string {
+	if x != nil {
+		return x.GeneratedAt
+	}
+	return ""
+}
+
+func (x *AppealPackage) GetEntryTime() int64 {
+	if x != nil {
+		return x.EntryTime
+	}
+	return 0
+}
+
+func (x *AppealPackage) GetExitTime() int64 {
+	if x != nil {
+		return x.ExitTime
+	}
+	return 0
+}
+
+func (x *AppealPackage) GetBaseAmount() int64 {
+	if x != nil {
+		return x.BaseAmount
+	}
+	return 0
+}
+
+func (x *AppealPackage) GetDiscountAmount() int64 {
+	if x != nil {
+		return x.DiscountAmount
+	}
+	return 0
+}
+
+func (x *AppealPackage) GetFinalAmount() int64 {
+	if x != nil {
+		return x.FinalAmount
+	}
+	return 0
+}
+
+func (x *AppealPackage) GetDetails() []*FeeDetail {
+	if x != nil {
+		return x.Details
+	}
+	return nil
+}
+
+func (x *AppealPackage) GetRuleSnapshots() []*RuleSnapshot {
+	if x != nil {
+		return x.RuleSnapshots
+	}
+	return nil
+}
+
+func (x *AppealPackage) GetInputJson() string {
+	if x != nil {
+		return x.InputJson
+	}
+	return ""
+}
+
+func (x *AppealPackage) GetChain() *ChainVerification {
+	if x != nil {
+		return x.Chain
+	}
+	return nil
+}
+
+func (x *AppealPackage) GetAuditTrail() []*AppealAuditRef {
+	if x != nil {
+		return x.AuditTrail
+	}
+	return nil
+}
+
+type ExportAppealPackageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Data          *AppealPackage         `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	PackageHash   string                 `protobuf:"bytes,4,opt,name=packageHash,proto3" json:"packageHash,omitempty"` // stored seal digest
+	SealValid     bool                   `protobuf:"varint,5,opt,name=sealValid,proto3" json:"sealValid,omitempty"`    // true if stored JSON still matches the seal
+	Markdown      string                 `protobuf:"bytes,6,opt,name=markdown,proto3" json:"markdown,omitempty"`       // ready-to-attach human-readable report
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportAppealPackageResponse) Reset() {
+	*x = ExportAppealPackageResponse{}
+	mi := &file_api_billing_v1_billing_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportAppealPackageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportAppealPackageResponse) ProtoMessage() {}
+
+func (x *ExportAppealPackageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_billing_v1_billing_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportAppealPackageResponse.ProtoReflect.Descriptor instead.
+func (*ExportAppealPackageResponse) Descriptor() ([]byte, []int) {
+	return file_api_billing_v1_billing_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *ExportAppealPackageResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ExportAppealPackageResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *ExportAppealPackageResponse) GetData() *AppealPackage {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *ExportAppealPackageResponse) GetPackageHash() string {
+	if x != nil {
+		return x.PackageHash
+	}
+	return ""
+}
+
+func (x *ExportAppealPackageResponse) GetSealValid() bool {
+	if x != nil {
+		return x.SealValid
+	}
+	return false
+}
+
+func (x *ExportAppealPackageResponse) GetMarkdown() string {
+	if x != nil {
+		return x.Markdown
+	}
+	return ""
+}
+
 var File_api_billing_v1_billing_proto protoreflect.FileDescriptor
 
 const file_api_billing_v1_billing_proto_rawDesc = "" +
@@ -2138,8 +3225,109 @@ const file_api_billing_v1_billing_proto_rawDesc = "" +
 	"\fconditionMet\x18\x01 \x01(\bR\fconditionMet\x12$\n" +
 	"\rcalculatedFee\x18\x02 \x01(\x03R\rcalculatedFee\x12&\n" +
 	"\x0eappliedActions\x18\x03 \x03(\tR\x0eappliedActions\x12\x1a\n" +
-	"\bduration\x18\x04 \x01(\x01R\bduration2\x8d\n" +
+	"\bduration\x18\x04 \x01(\x01R\bduration\"\x8d\x01\n" +
+	"\x19CreateAppealTicketRequest\x12\x1a\n" +
+	"\brecordId\x18\x01 \x01(\tR\brecordId\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12 \n" +
+	"\vplateNumber\x18\x03 \x01(\tR\vplateNumber\x12\x1a\n" +
+	"\btenantId\x18\x04 \x01(\tR\btenantId\"|\n" +
+	"\x1aCreateAppealTicketResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x120\n" +
+	"\x04data\x18\x03 \x01(\v2\x1c.api.billing.v1.AppealTicketR\x04data\"\x92\x03\n" +
+	"\fAppealTicket\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
+	"\btenantId\x18\x02 \x01(\tR\btenantId\x12\x1a\n" +
+	"\bticketNo\x18\x03 \x01(\tR\bticketNo\x12\x1a\n" +
+	"\brecordId\x18\x04 \x01(\tR\brecordId\x12\x14\n" +
+	"\x05lotId\x18\x05 \x01(\tR\x05lotId\x12 \n" +
+	"\vplateNumber\x18\x06 \x01(\tR\vplateNumber\x12\x16\n" +
+	"\x06status\x18\a \x01(\tR\x06status\x12\x16\n" +
+	"\x06reason\x18\b \x01(\tR\x06reason\x12 \n" +
+	"\vpackageHash\x18\t \x01(\tR\vpackageHash\x12\x18\n" +
+	"\ahandler\x18\n" +
+	" \x01(\tR\ahandler\x12\x1e\n" +
 	"\n" +
+	"resolution\x18\v \x01(\tR\n" +
+	"resolution\x12\x1c\n" +
+	"\tcreatedAt\x18\f \x01(\tR\tcreatedAt\x12\x1c\n" +
+	"\tupdatedAt\x18\r \x01(\tR\tupdatedAt\x12\x1e\n" +
+	"\n" +
+	"resolvedAt\x18\x0e \x01(\tR\n" +
+	"resolvedAt\"P\n" +
+	"\x16GetAppealTicketRequest\x12\x1a\n" +
+	"\bticketNo\x18\x01 \x01(\tR\bticketNo\x12\x1a\n" +
+	"\btenantId\x18\x02 \x01(\tR\btenantId\"y\n" +
+	"\x17GetAppealTicketResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x120\n" +
+	"\x04data\x18\x03 \x01(\v2\x1c.api.billing.v1.AppealTicketR\x04data\"\xe0\x01\n" +
+	"\x18ListAppealTicketsRequest\x12\x1a\n" +
+	"\btenantId\x18\x01 \x01(\tR\btenantId\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12\x1a\n" +
+	"\brecordId\x18\x03 \x01(\tR\brecordId\x12 \n" +
+	"\vplateNumber\x18\x04 \x01(\tR\vplateNumber\x12\x12\n" +
+	"\x04from\x18\x05 \x01(\x03R\x04from\x12\x0e\n" +
+	"\x02to\x18\x06 \x01(\x03R\x02to\x12\x12\n" +
+	"\x04page\x18\a \x01(\x05R\x04page\x12\x1a\n" +
+	"\bpageSize\x18\b \x01(\x05R\bpageSize\"\xc1\x01\n" +
+	"\x19ListAppealTicketsResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x120\n" +
+	"\x04data\x18\x03 \x03(\v2\x1c.api.billing.v1.AppealTicketR\x04data\x12\x14\n" +
+	"\x05total\x18\x04 \x01(\x03R\x05total\x12\x12\n" +
+	"\x04page\x18\x05 \x01(\x05R\x04page\x12\x1a\n" +
+	"\bpageSize\x18\x06 \x01(\x05R\bpageSize\"\xab\x01\n" +
+	"\x1fUpdateAppealTicketStatusRequest\x12\x1a\n" +
+	"\bticketNo\x18\x01 \x01(\tR\bticketNo\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12\x18\n" +
+	"\ahandler\x18\x03 \x01(\tR\ahandler\x12\x1e\n" +
+	"\n" +
+	"resolution\x18\x04 \x01(\tR\n" +
+	"resolution\x12\x1a\n" +
+	"\btenantId\x18\x05 \x01(\tR\btenantId\"\x82\x01\n" +
+	" UpdateAppealTicketStatusResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x120\n" +
+	"\x04data\x18\x03 \x01(\v2\x1c.api.billing.v1.AppealTicketR\x04data\"T\n" +
+	"\x1aExportAppealPackageRequest\x12\x1a\n" +
+	"\bticketNo\x18\x01 \x01(\tR\bticketNo\x12\x1a\n" +
+	"\btenantId\x18\x02 \x01(\tR\btenantId\"z\n" +
+	"\x0eAppealAuditRef\x12\x1a\n" +
+	"\bsequence\x18\x01 \x01(\x03R\bsequence\x12\x12\n" +
+	"\x04hash\x18\x02 \x01(\tR\x04hash\x12\x1a\n" +
+	"\bprevHash\x18\x03 \x01(\tR\bprevHash\x12\x1c\n" +
+	"\thashValid\x18\x04 \x01(\bR\thashValid\"\x9f\x05\n" +
+	"\rAppealPackage\x12&\n" +
+	"\x0epackageVersion\x18\x01 \x01(\tR\x0epackageVersion\x12\x1a\n" +
+	"\bticketNo\x18\x02 \x01(\tR\bticketNo\x12\x1a\n" +
+	"\brecordId\x18\x03 \x01(\tR\brecordId\x12\x14\n" +
+	"\x05lotId\x18\x04 \x01(\tR\x05lotId\x12 \n" +
+	"\vplateNumber\x18\x05 \x01(\tR\vplateNumber\x12 \n" +
+	"\vvehicleType\x18\x06 \x01(\tR\vvehicleType\x12 \n" +
+	"\vgeneratedAt\x18\a \x01(\tR\vgeneratedAt\x12\x1c\n" +
+	"\tentryTime\x18\b \x01(\x03R\tentryTime\x12\x1a\n" +
+	"\bexitTime\x18\t \x01(\x03R\bexitTime\x12\x1e\n" +
+	"\n" +
+	"baseAmount\x18\n" +
+	" \x01(\x03R\n" +
+	"baseAmount\x12&\n" +
+	"\x0ediscountAmount\x18\v \x01(\x03R\x0ediscountAmount\x12 \n" +
+	"\vfinalAmount\x18\f \x01(\x03R\vfinalAmount\x123\n" +
+	"\adetails\x18\r \x03(\v2\x19.api.billing.v1.FeeDetailR\adetails\x12B\n" +
+	"\rruleSnapshots\x18\x0e \x03(\v2\x1c.api.billing.v1.RuleSnapshotR\rruleSnapshots\x12\x1c\n" +
+	"\tinputJson\x18\x0f \x01(\tR\tinputJson\x127\n" +
+	"\x05chain\x18\x10 \x01(\v2!.api.billing.v1.ChainVerificationR\x05chain\x12>\n" +
+	"\n" +
+	"auditTrail\x18\x11 \x03(\v2\x1e.api.billing.v1.AppealAuditRefR\n" +
+	"auditTrail\"\xda\x01\n" +
+	"\x1bExportAppealPackageResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x121\n" +
+	"\x04data\x18\x03 \x01(\v2\x1d.api.billing.v1.AppealPackageR\x04data\x12 \n" +
+	"\vpackageHash\x18\x04 \x01(\tR\vpackageHash\x12\x1c\n" +
+	"\tsealValid\x18\x05 \x01(\bR\tsealValid\x12\x1a\n" +
+	"\bmarkdown\x18\x06 \x01(\tR\bmarkdown2\xa3\x10\n" +
 	"\x0eBillingService\x12\x7f\n" +
 	"\fCalculateFee\x12#.api.billing.v1.CalculateFeeRequest\x1a$.api.billing.v1.CalculateFeeResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/v1/billing/calculate\x12\x90\x01\n" +
 	"\x11CreateBillingRule\x12(.api.billing.v1.CreateBillingRuleRequest\x1a).api.billing.v1.CreateBillingRuleResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/admin/billing/rules\x12\x95\x01\n" +
@@ -2149,7 +3337,12 @@ const file_api_billing_v1_billing_proto_rawDesc = "" +
 	"\x0fTestBillingRule\x12&.api.billing.v1.TestBillingRuleRequest\x1a'.api.billing.v1.TestBillingRuleResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/admin/billing/rules/test\x12\x83\x01\n" +
 	"\rGetBillDetail\x12$.api.billing.v1.GetBillDetailRequest\x1a%.api.billing.v1.GetBillDetailResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/billing/audits/detail\x12\x82\x01\n" +
 	"\rListAuditLogs\x12$.api.billing.v1.ListAuditLogsRequest\x1a%.api.billing.v1.ListAuditLogsResponse\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/admin/billing/audits\x12\x92\x01\n" +
-	"\x10VerifyAuditChain\x12'.api.billing.v1.VerifyAuditChainRequest\x1a(.api.billing.v1.VerifyAuditChainResponse\"+\x82\xd3\xe4\x93\x02%\x12#/api/v1/admin/billing/audits/verifyB4Z2github.com/xuanyiying/smart-park/api/billing/v1;v1b\x06proto3"
+	"\x10VerifyAuditChain\x12'.api.billing.v1.VerifyAuditChainRequest\x1a(.api.billing.v1.VerifyAuditChainResponse\"+\x82\xd3\xe4\x93\x02%\x12#/api/v1/admin/billing/audits/verify\x12\x8f\x01\n" +
+	"\x12CreateAppealTicket\x12).api.billing.v1.CreateAppealTicketRequest\x1a*.api.billing.v1.CreateAppealTicketResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/v1/billing/appeals\x12\x8e\x01\n" +
+	"\x0fGetAppealTicket\x12&.api.billing.v1.GetAppealTicketRequest\x1a'.api.billing.v1.GetAppealTicketResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/api/v1/billing/appeals/{ticketNo}\x12\x8f\x01\n" +
+	"\x11ListAppealTickets\x12(.api.billing.v1.ListAppealTicketsRequest\x1a).api.billing.v1.ListAppealTicketsResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/admin/billing/appeals\x12\xb9\x01\n" +
+	"\x18UpdateAppealTicketStatus\x12/.api.billing.v1.UpdateAppealTicketStatusRequest\x1a0.api.billing.v1.UpdateAppealTicketStatusResponse\":\x82\xd3\xe4\x93\x024:\x01*\"//api/v1/admin/billing/appeals/{ticketNo}/status\x12\xa2\x01\n" +
+	"\x13ExportAppealPackage\x12*.api.billing.v1.ExportAppealPackageRequest\x1a+.api.billing.v1.ExportAppealPackageResponse\"2\x82\xd3\xe4\x93\x02,\x12*/api/v1/billing/appeals/{ticketNo}/packageB4Z2github.com/xuanyiying/smart-park/api/billing/v1;v1b\x06proto3"
 
 var (
 	file_api_billing_v1_billing_proto_rawDescOnce sync.Once
@@ -2163,33 +3356,46 @@ func file_api_billing_v1_billing_proto_rawDescGZIP() []byte {
 	return file_api_billing_v1_billing_proto_rawDescData
 }
 
-var file_api_billing_v1_billing_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_api_billing_v1_billing_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
 var file_api_billing_v1_billing_proto_goTypes = []any{
-	(*CalculateFeeRequest)(nil),       // 0: api.billing.v1.CalculateFeeRequest
-	(*CalculateFeeResponse)(nil),      // 1: api.billing.v1.CalculateFeeResponse
-	(*BillData)(nil),                  // 2: api.billing.v1.BillData
-	(*AppliedRule)(nil),               // 3: api.billing.v1.AppliedRule
-	(*FeeDetail)(nil),                 // 4: api.billing.v1.FeeDetail
-	(*RuleSnapshot)(nil),              // 5: api.billing.v1.RuleSnapshot
-	(*AuditRecord)(nil),               // 6: api.billing.v1.AuditRecord
-	(*GetBillDetailRequest)(nil),      // 7: api.billing.v1.GetBillDetailRequest
-	(*GetBillDetailResponse)(nil),     // 8: api.billing.v1.GetBillDetailResponse
-	(*ListAuditLogsRequest)(nil),      // 9: api.billing.v1.ListAuditLogsRequest
-	(*ListAuditLogsResponse)(nil),     // 10: api.billing.v1.ListAuditLogsResponse
-	(*VerifyAuditChainRequest)(nil),   // 11: api.billing.v1.VerifyAuditChainRequest
-	(*VerifyAuditChainResponse)(nil),  // 12: api.billing.v1.VerifyAuditChainResponse
-	(*ChainVerification)(nil),         // 13: api.billing.v1.ChainVerification
-	(*CreateBillingRuleRequest)(nil),  // 14: api.billing.v1.CreateBillingRuleRequest
-	(*CreateBillingRuleResponse)(nil), // 15: api.billing.v1.CreateBillingRuleResponse
-	(*UpdateBillingRuleRequest)(nil),  // 16: api.billing.v1.UpdateBillingRuleRequest
-	(*UpdateBillingRuleResponse)(nil), // 17: api.billing.v1.UpdateBillingRuleResponse
-	(*DeleteBillingRuleRequest)(nil),  // 18: api.billing.v1.DeleteBillingRuleRequest
-	(*DeleteBillingRuleResponse)(nil), // 19: api.billing.v1.DeleteBillingRuleResponse
-	(*GetBillingRulesRequest)(nil),    // 20: api.billing.v1.GetBillingRulesRequest
-	(*GetBillingRulesResponse)(nil),   // 21: api.billing.v1.GetBillingRulesResponse
-	(*BillingRule)(nil),               // 22: api.billing.v1.BillingRule
-	(*TestBillingRuleRequest)(nil),    // 23: api.billing.v1.TestBillingRuleRequest
-	(*TestBillingRuleResponse)(nil),   // 24: api.billing.v1.TestBillingRuleResponse
+	(*CalculateFeeRequest)(nil),              // 0: api.billing.v1.CalculateFeeRequest
+	(*CalculateFeeResponse)(nil),             // 1: api.billing.v1.CalculateFeeResponse
+	(*BillData)(nil),                         // 2: api.billing.v1.BillData
+	(*AppliedRule)(nil),                      // 3: api.billing.v1.AppliedRule
+	(*FeeDetail)(nil),                        // 4: api.billing.v1.FeeDetail
+	(*RuleSnapshot)(nil),                     // 5: api.billing.v1.RuleSnapshot
+	(*AuditRecord)(nil),                      // 6: api.billing.v1.AuditRecord
+	(*GetBillDetailRequest)(nil),             // 7: api.billing.v1.GetBillDetailRequest
+	(*GetBillDetailResponse)(nil),            // 8: api.billing.v1.GetBillDetailResponse
+	(*ListAuditLogsRequest)(nil),             // 9: api.billing.v1.ListAuditLogsRequest
+	(*ListAuditLogsResponse)(nil),            // 10: api.billing.v1.ListAuditLogsResponse
+	(*VerifyAuditChainRequest)(nil),          // 11: api.billing.v1.VerifyAuditChainRequest
+	(*VerifyAuditChainResponse)(nil),         // 12: api.billing.v1.VerifyAuditChainResponse
+	(*ChainVerification)(nil),                // 13: api.billing.v1.ChainVerification
+	(*CreateBillingRuleRequest)(nil),         // 14: api.billing.v1.CreateBillingRuleRequest
+	(*CreateBillingRuleResponse)(nil),        // 15: api.billing.v1.CreateBillingRuleResponse
+	(*UpdateBillingRuleRequest)(nil),         // 16: api.billing.v1.UpdateBillingRuleRequest
+	(*UpdateBillingRuleResponse)(nil),        // 17: api.billing.v1.UpdateBillingRuleResponse
+	(*DeleteBillingRuleRequest)(nil),         // 18: api.billing.v1.DeleteBillingRuleRequest
+	(*DeleteBillingRuleResponse)(nil),        // 19: api.billing.v1.DeleteBillingRuleResponse
+	(*GetBillingRulesRequest)(nil),           // 20: api.billing.v1.GetBillingRulesRequest
+	(*GetBillingRulesResponse)(nil),          // 21: api.billing.v1.GetBillingRulesResponse
+	(*BillingRule)(nil),                      // 22: api.billing.v1.BillingRule
+	(*TestBillingRuleRequest)(nil),           // 23: api.billing.v1.TestBillingRuleRequest
+	(*TestBillingRuleResponse)(nil),          // 24: api.billing.v1.TestBillingRuleResponse
+	(*CreateAppealTicketRequest)(nil),        // 25: api.billing.v1.CreateAppealTicketRequest
+	(*CreateAppealTicketResponse)(nil),       // 26: api.billing.v1.CreateAppealTicketResponse
+	(*AppealTicket)(nil),                     // 27: api.billing.v1.AppealTicket
+	(*GetAppealTicketRequest)(nil),           // 28: api.billing.v1.GetAppealTicketRequest
+	(*GetAppealTicketResponse)(nil),          // 29: api.billing.v1.GetAppealTicketResponse
+	(*ListAppealTicketsRequest)(nil),         // 30: api.billing.v1.ListAppealTicketsRequest
+	(*ListAppealTicketsResponse)(nil),        // 31: api.billing.v1.ListAppealTicketsResponse
+	(*UpdateAppealTicketStatusRequest)(nil),  // 32: api.billing.v1.UpdateAppealTicketStatusRequest
+	(*UpdateAppealTicketStatusResponse)(nil), // 33: api.billing.v1.UpdateAppealTicketStatusResponse
+	(*ExportAppealPackageRequest)(nil),       // 34: api.billing.v1.ExportAppealPackageRequest
+	(*AppealAuditRef)(nil),                   // 35: api.billing.v1.AppealAuditRef
+	(*AppealPackage)(nil),                    // 36: api.billing.v1.AppealPackage
+	(*ExportAppealPackageResponse)(nil),      // 37: api.billing.v1.ExportAppealPackageResponse
 }
 var file_api_billing_v1_billing_proto_depIdxs = []int32{
 	2,  // 0: api.billing.v1.CalculateFeeResponse.data:type_name -> api.billing.v1.BillData
@@ -2202,29 +3408,48 @@ var file_api_billing_v1_billing_proto_depIdxs = []int32{
 	13, // 7: api.billing.v1.VerifyAuditChainResponse.data:type_name -> api.billing.v1.ChainVerification
 	22, // 8: api.billing.v1.CreateBillingRuleResponse.data:type_name -> api.billing.v1.BillingRule
 	22, // 9: api.billing.v1.GetBillingRulesResponse.data:type_name -> api.billing.v1.BillingRule
-	0,  // 10: api.billing.v1.BillingService.CalculateFee:input_type -> api.billing.v1.CalculateFeeRequest
-	14, // 11: api.billing.v1.BillingService.CreateBillingRule:input_type -> api.billing.v1.CreateBillingRuleRequest
-	16, // 12: api.billing.v1.BillingService.UpdateBillingRule:input_type -> api.billing.v1.UpdateBillingRuleRequest
-	18, // 13: api.billing.v1.BillingService.DeleteBillingRule:input_type -> api.billing.v1.DeleteBillingRuleRequest
-	20, // 14: api.billing.v1.BillingService.GetBillingRules:input_type -> api.billing.v1.GetBillingRulesRequest
-	23, // 15: api.billing.v1.BillingService.TestBillingRule:input_type -> api.billing.v1.TestBillingRuleRequest
-	7,  // 16: api.billing.v1.BillingService.GetBillDetail:input_type -> api.billing.v1.GetBillDetailRequest
-	9,  // 17: api.billing.v1.BillingService.ListAuditLogs:input_type -> api.billing.v1.ListAuditLogsRequest
-	11, // 18: api.billing.v1.BillingService.VerifyAuditChain:input_type -> api.billing.v1.VerifyAuditChainRequest
-	1,  // 19: api.billing.v1.BillingService.CalculateFee:output_type -> api.billing.v1.CalculateFeeResponse
-	15, // 20: api.billing.v1.BillingService.CreateBillingRule:output_type -> api.billing.v1.CreateBillingRuleResponse
-	17, // 21: api.billing.v1.BillingService.UpdateBillingRule:output_type -> api.billing.v1.UpdateBillingRuleResponse
-	19, // 22: api.billing.v1.BillingService.DeleteBillingRule:output_type -> api.billing.v1.DeleteBillingRuleResponse
-	21, // 23: api.billing.v1.BillingService.GetBillingRules:output_type -> api.billing.v1.GetBillingRulesResponse
-	24, // 24: api.billing.v1.BillingService.TestBillingRule:output_type -> api.billing.v1.TestBillingRuleResponse
-	8,  // 25: api.billing.v1.BillingService.GetBillDetail:output_type -> api.billing.v1.GetBillDetailResponse
-	10, // 26: api.billing.v1.BillingService.ListAuditLogs:output_type -> api.billing.v1.ListAuditLogsResponse
-	12, // 27: api.billing.v1.BillingService.VerifyAuditChain:output_type -> api.billing.v1.VerifyAuditChainResponse
-	19, // [19:28] is the sub-list for method output_type
-	10, // [10:19] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	27, // 10: api.billing.v1.CreateAppealTicketResponse.data:type_name -> api.billing.v1.AppealTicket
+	27, // 11: api.billing.v1.GetAppealTicketResponse.data:type_name -> api.billing.v1.AppealTicket
+	27, // 12: api.billing.v1.ListAppealTicketsResponse.data:type_name -> api.billing.v1.AppealTicket
+	27, // 13: api.billing.v1.UpdateAppealTicketStatusResponse.data:type_name -> api.billing.v1.AppealTicket
+	4,  // 14: api.billing.v1.AppealPackage.details:type_name -> api.billing.v1.FeeDetail
+	5,  // 15: api.billing.v1.AppealPackage.ruleSnapshots:type_name -> api.billing.v1.RuleSnapshot
+	13, // 16: api.billing.v1.AppealPackage.chain:type_name -> api.billing.v1.ChainVerification
+	35, // 17: api.billing.v1.AppealPackage.auditTrail:type_name -> api.billing.v1.AppealAuditRef
+	36, // 18: api.billing.v1.ExportAppealPackageResponse.data:type_name -> api.billing.v1.AppealPackage
+	0,  // 19: api.billing.v1.BillingService.CalculateFee:input_type -> api.billing.v1.CalculateFeeRequest
+	14, // 20: api.billing.v1.BillingService.CreateBillingRule:input_type -> api.billing.v1.CreateBillingRuleRequest
+	16, // 21: api.billing.v1.BillingService.UpdateBillingRule:input_type -> api.billing.v1.UpdateBillingRuleRequest
+	18, // 22: api.billing.v1.BillingService.DeleteBillingRule:input_type -> api.billing.v1.DeleteBillingRuleRequest
+	20, // 23: api.billing.v1.BillingService.GetBillingRules:input_type -> api.billing.v1.GetBillingRulesRequest
+	23, // 24: api.billing.v1.BillingService.TestBillingRule:input_type -> api.billing.v1.TestBillingRuleRequest
+	7,  // 25: api.billing.v1.BillingService.GetBillDetail:input_type -> api.billing.v1.GetBillDetailRequest
+	9,  // 26: api.billing.v1.BillingService.ListAuditLogs:input_type -> api.billing.v1.ListAuditLogsRequest
+	11, // 27: api.billing.v1.BillingService.VerifyAuditChain:input_type -> api.billing.v1.VerifyAuditChainRequest
+	25, // 28: api.billing.v1.BillingService.CreateAppealTicket:input_type -> api.billing.v1.CreateAppealTicketRequest
+	28, // 29: api.billing.v1.BillingService.GetAppealTicket:input_type -> api.billing.v1.GetAppealTicketRequest
+	30, // 30: api.billing.v1.BillingService.ListAppealTickets:input_type -> api.billing.v1.ListAppealTicketsRequest
+	32, // 31: api.billing.v1.BillingService.UpdateAppealTicketStatus:input_type -> api.billing.v1.UpdateAppealTicketStatusRequest
+	34, // 32: api.billing.v1.BillingService.ExportAppealPackage:input_type -> api.billing.v1.ExportAppealPackageRequest
+	1,  // 33: api.billing.v1.BillingService.CalculateFee:output_type -> api.billing.v1.CalculateFeeResponse
+	15, // 34: api.billing.v1.BillingService.CreateBillingRule:output_type -> api.billing.v1.CreateBillingRuleResponse
+	17, // 35: api.billing.v1.BillingService.UpdateBillingRule:output_type -> api.billing.v1.UpdateBillingRuleResponse
+	19, // 36: api.billing.v1.BillingService.DeleteBillingRule:output_type -> api.billing.v1.DeleteBillingRuleResponse
+	21, // 37: api.billing.v1.BillingService.GetBillingRules:output_type -> api.billing.v1.GetBillingRulesResponse
+	24, // 38: api.billing.v1.BillingService.TestBillingRule:output_type -> api.billing.v1.TestBillingRuleResponse
+	8,  // 39: api.billing.v1.BillingService.GetBillDetail:output_type -> api.billing.v1.GetBillDetailResponse
+	10, // 40: api.billing.v1.BillingService.ListAuditLogs:output_type -> api.billing.v1.ListAuditLogsResponse
+	12, // 41: api.billing.v1.BillingService.VerifyAuditChain:output_type -> api.billing.v1.VerifyAuditChainResponse
+	26, // 42: api.billing.v1.BillingService.CreateAppealTicket:output_type -> api.billing.v1.CreateAppealTicketResponse
+	29, // 43: api.billing.v1.BillingService.GetAppealTicket:output_type -> api.billing.v1.GetAppealTicketResponse
+	31, // 44: api.billing.v1.BillingService.ListAppealTickets:output_type -> api.billing.v1.ListAppealTicketsResponse
+	33, // 45: api.billing.v1.BillingService.UpdateAppealTicketStatus:output_type -> api.billing.v1.UpdateAppealTicketStatusResponse
+	37, // 46: api.billing.v1.BillingService.ExportAppealPackage:output_type -> api.billing.v1.ExportAppealPackageResponse
+	33, // [33:47] is the sub-list for method output_type
+	19, // [19:33] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_api_billing_v1_billing_proto_init() }
@@ -2238,7 +3463,7 @@ func file_api_billing_v1_billing_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_billing_v1_billing_proto_rawDesc), len(file_api_billing_v1_billing_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   25,
+			NumMessages:   38,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

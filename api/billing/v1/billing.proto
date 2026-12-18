@@ -69,6 +69,46 @@ service BillingService {
       get: "/api/v1/admin/billing/audits/verify"
     };
   }
+
+  // ---- Billing appeal tickets ---------------------------------------------
+
+  // CreateAppealTicket freezes an audit package for a bill and opens a dispute.
+  rpc CreateAppealTicket (CreateAppealTicketRequest) returns (CreateAppealTicketResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/billing/appeals"
+      body: "*"
+    };
+  }
+
+  // GetAppealTicket returns one ticket by its ticket number.
+  rpc GetAppealTicket (GetAppealTicketRequest) returns (GetAppealTicketResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/billing/appeals/{ticketNo}"
+    };
+  }
+
+  // ListAppealTickets returns a filtered, paginated ticket list.
+  rpc ListAppealTickets (ListAppealTicketsRequest) returns (ListAppealTicketsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/admin/billing/appeals"
+    };
+  }
+
+  // UpdateAppealTicketStatus moves a ticket through its lifecycle.
+  rpc UpdateAppealTicketStatus (UpdateAppealTicketStatusRequest) returns (UpdateAppealTicketStatusResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/admin/billing/appeals/{ticketNo}/status"
+      body: "*"
+    };
+  }
+
+  // ExportAppealPackage returns the frozen evidence package plus a seal check
+  // and a ready-to-attach Markdown report (the "one-click export").
+  rpc ExportAppealPackage (ExportAppealPackageRequest) returns (ExportAppealPackageResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/billing/appeals/{ticketNo}/package"
+    };
+  }
 }
 
 message CalculateFeeRequest {
@@ -289,4 +329,125 @@ message TestBillingRuleResponse {
   int64    calculatedFee = 2;
   repeated string appliedActions = 3;
   double   duration      = 4;
+}
+
+// ---- Billing appeal tickets -----------------------------------------------
+
+message CreateAppealTicketRequest {
+  string recordId = 1;
+  string reason = 2;   // 申诉理由
+  string plateNumber = 3; // optional hint; taken from audit record when present
+  string tenantId = 4;    // optional; from context when empty
+}
+
+message CreateAppealTicketResponse {
+  int32 code = 1;
+  string message = 2;
+  AppealTicket data = 3;
+}
+
+// AppealTicket is the wire representation of a dispute ticket.
+message AppealTicket {
+  string id = 1;
+  string tenantId = 2;
+  string ticketNo = 3;
+  string recordId = 4;
+  string lotId = 5;
+  string plateNumber = 6;
+  string status = 7;   // PENDING | IN_REVIEW | RESOLVED | REJECTED
+  string reason = 8;
+  string packageHash = 9;
+  string handler = 10;
+  string resolution = 11;
+  string createdAt = 12; // RFC3339
+  string updatedAt = 13; // RFC3339
+  string resolvedAt = 14; // RFC3339, empty when open
+}
+
+message GetAppealTicketRequest {
+  string ticketNo = 1;
+  string tenantId = 2; // optional; from context when empty
+}
+
+message GetAppealTicketResponse {
+  int32 code = 1;
+  string message = 2;
+  AppealTicket data = 3;
+}
+
+message ListAppealTicketsRequest {
+  string tenantId = 1; // optional; from context when empty
+  string status = 2;   // optional filter
+  string recordId = 3; // optional filter
+  string plateNumber = 4; // optional filter
+  int64 from = 5;      // optional unix-seconds lower bound (created_at)
+  int64 to = 6;        // optional unix-seconds upper bound
+  int32 page = 7;
+  int32 pageSize = 8;
+}
+
+message ListAppealTicketsResponse {
+  int32 code = 1;
+  string message = 2;
+  repeated AppealTicket data = 3;
+  int64 total = 4;
+  int32 page = 5;
+  int32 pageSize = 6;
+}
+
+message UpdateAppealTicketStatusRequest {
+  string ticketNo = 1;
+  string status = 2;     // target status
+  string handler = 3;    // optional handler name
+  string resolution = 4; // required when closing (RESOLVED/REJECTED)
+  string tenantId = 5;   // optional; from context when empty
+}
+
+message UpdateAppealTicketStatusResponse {
+  int32 code = 1;
+  string message = 2;
+  AppealTicket data = 3;
+}
+
+message ExportAppealPackageRequest {
+  string ticketNo = 1;
+  string tenantId = 2; // optional; from context when empty
+}
+
+// AppealAuditRef is one hash-chained record referenced by the frozen package.
+message AppealAuditRef {
+  int64 sequence = 1;
+  string hash = 2;
+  string prevHash = 3;
+  bool hashValid = 4;
+}
+
+// AppealPackage is the frozen, self-contained evidence bundle.
+message AppealPackage {
+  string packageVersion = 1;
+  string ticketNo = 2;
+  string recordId = 3;
+  string lotId = 4;
+  string plateNumber = 5;
+  string vehicleType = 6;
+  string generatedAt = 7; // RFC3339
+  int64 entryTime = 8;
+  int64 exitTime = 9;
+  int64 baseAmount = 10;
+  int64 discountAmount = 11;
+  int64 finalAmount = 12;
+  repeated FeeDetail details = 13;
+  repeated RuleSnapshot ruleSnapshots = 14;
+  string inputJson = 15;          // frozen calculation input snapshot
+  ChainVerification chain = 16;   // hash-chain check at creation time
+  repeated AppealAuditRef auditTrail = 17;
+}
+
+message ExportAppealPackageResponse {
+  int32 code = 1;
+  string message = 2;
+  AppealPackage data = 3;
+  string packageHash = 4;         // stored seal digest
+  bool sealValid = 5;             // true if stored JSON still matches the seal
+  string markdown = 6;            // ready-to-attach human-readable report
 }

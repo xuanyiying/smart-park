@@ -223,11 +223,11 @@ func VerifyAuditChain(lotID uuid.UUID, logs []*AuditLog) *ChainVerification {
 // AuditQuery holds the filters for audit log listing.
 type AuditQuery struct {
 	TenantID    uuid.UUID
-	LotID       uuid.UUID    // uuid.Nil = any lot
-	PlateNumber string       // empty = any plate
-	RecordID    string       // empty = any record
-	From        time.Time    // zero = no lower bound
-	To          time.Time    // zero = no upper bound
+	LotID       uuid.UUID // uuid.Nil = any lot
+	PlateNumber string    // empty = any plate
+	RecordID    string    // empty = any record
+	From        time.Time // zero = no lower bound
+	To          time.Time // zero = no upper bound
 	Page        int
 	PageSize    int
 }

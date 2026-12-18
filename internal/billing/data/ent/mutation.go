@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
+	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingappealticket"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingauditlog"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingrule"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/predicate"
@@ -26,9 +27,1066 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeBillingAuditLog = "BillingAuditLog"
-	TypeBillingRule     = "BillingRule"
+	TypeBillingAppealTicket = "BillingAppealTicket"
+	TypeBillingAuditLog     = "BillingAuditLog"
+	TypeBillingRule         = "BillingRule"
 )
+
+// BillingAppealTicketMutation represents an operation that mutates the BillingAppealTicket nodes in the graph.
+type BillingAppealTicketMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uuid.UUID
+	tenant_id     *uuid.UUID
+	ticket_no     *string
+	lot_id        *uuid.UUID
+	record_id     *string
+	plate_number  *string
+	status        *string
+	reason        *string
+	package_json  *string
+	package_hash  *string
+	handler       *string
+	resolution    *string
+	created_at    *time.Time
+	updated_at    *time.Time
+	resolved_at   *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*BillingAppealTicket, error)
+	predicates    []predicate.BillingAppealTicket
+}
+
+var _ ent.Mutation = (*BillingAppealTicketMutation)(nil)
+
+// billingappealticketOption allows management of the mutation configuration using functional options.
+type billingappealticketOption func(*BillingAppealTicketMutation)
+
+// newBillingAppealTicketMutation creates new mutation for the BillingAppealTicket entity.
+func newBillingAppealTicketMutation(c config, op Op, opts ...billingappealticketOption) *BillingAppealTicketMutation {
+	m := &BillingAppealTicketMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeBillingAppealTicket,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withBillingAppealTicketID sets the ID field of the mutation.
+func withBillingAppealTicketID(id uuid.UUID) billingappealticketOption {
+	return func(m *BillingAppealTicketMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *BillingAppealTicket
+		)
+		m.oldValue = func(ctx context.Context) (*BillingAppealTicket, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().BillingAppealTicket.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBillingAppealTicket sets the old BillingAppealTicket of the mutation.
+func withBillingAppealTicket(node *BillingAppealTicket) billingappealticketOption {
+	return func(m *BillingAppealTicketMutation) {
+		m.oldValue = func(context.Context) (*BillingAppealTicket, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BillingAppealTicketMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BillingAppealTicketMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of BillingAppealTicket entities.
+func (m *BillingAppealTicketMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BillingAppealTicketMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BillingAppealTicketMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().BillingAppealTicket.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetTenantID sets the "tenant_id" field.
+func (m *BillingAppealTicketMutation) SetTenantID(u uuid.UUID) {
+	m.tenant_id = &u
+}
+
+// TenantID returns the value of the "tenant_id" field in the mutation.
+func (m *BillingAppealTicketMutation) TenantID() (r uuid.UUID, exists bool) {
+	v := m.tenant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTenantID returns the old "tenant_id" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldTenantID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTenantID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTenantID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTenantID: %w", err)
+	}
+	return oldValue.TenantID, nil
+}
+
+// ResetTenantID resets all changes to the "tenant_id" field.
+func (m *BillingAppealTicketMutation) ResetTenantID() {
+	m.tenant_id = nil
+}
+
+// SetTicketNo sets the "ticket_no" field.
+func (m *BillingAppealTicketMutation) SetTicketNo(s string) {
+	m.ticket_no = &s
+}
+
+// TicketNo returns the value of the "ticket_no" field in the mutation.
+func (m *BillingAppealTicketMutation) TicketNo() (r string, exists bool) {
+	v := m.ticket_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTicketNo returns the old "ticket_no" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldTicketNo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTicketNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTicketNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTicketNo: %w", err)
+	}
+	return oldValue.TicketNo, nil
+}
+
+// ResetTicketNo resets all changes to the "ticket_no" field.
+func (m *BillingAppealTicketMutation) ResetTicketNo() {
+	m.ticket_no = nil
+}
+
+// SetLotID sets the "lot_id" field.
+func (m *BillingAppealTicketMutation) SetLotID(u uuid.UUID) {
+	m.lot_id = &u
+}
+
+// LotID returns the value of the "lot_id" field in the mutation.
+func (m *BillingAppealTicketMutation) LotID() (r uuid.UUID, exists bool) {
+	v := m.lot_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLotID returns the old "lot_id" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldLotID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLotID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLotID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLotID: %w", err)
+	}
+	return oldValue.LotID, nil
+}
+
+// ResetLotID resets all changes to the "lot_id" field.
+func (m *BillingAppealTicketMutation) ResetLotID() {
+	m.lot_id = nil
+}
+
+// SetRecordID sets the "record_id" field.
+func (m *BillingAppealTicketMutation) SetRecordID(s string) {
+	m.record_id = &s
+}
+
+// RecordID returns the value of the "record_id" field in the mutation.
+func (m *BillingAppealTicketMutation) RecordID() (r string, exists bool) {
+	v := m.record_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRecordID returns the old "record_id" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldRecordID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRecordID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRecordID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRecordID: %w", err)
+	}
+	return oldValue.RecordID, nil
+}
+
+// ResetRecordID resets all changes to the "record_id" field.
+func (m *BillingAppealTicketMutation) ResetRecordID() {
+	m.record_id = nil
+}
+
+// SetPlateNumber sets the "plate_number" field.
+func (m *BillingAppealTicketMutation) SetPlateNumber(s string) {
+	m.plate_number = &s
+}
+
+// PlateNumber returns the value of the "plate_number" field in the mutation.
+func (m *BillingAppealTicketMutation) PlateNumber() (r string, exists bool) {
+	v := m.plate_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlateNumber returns the old "plate_number" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldPlateNumber(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlateNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlateNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlateNumber: %w", err)
+	}
+	return oldValue.PlateNumber, nil
+}
+
+// ResetPlateNumber resets all changes to the "plate_number" field.
+func (m *BillingAppealTicketMutation) ResetPlateNumber() {
+	m.plate_number = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *BillingAppealTicketMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *BillingAppealTicketMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *BillingAppealTicketMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetReason sets the "reason" field.
+func (m *BillingAppealTicketMutation) SetReason(s string) {
+	m.reason = &s
+}
+
+// Reason returns the value of the "reason" field in the mutation.
+func (m *BillingAppealTicketMutation) Reason() (r string, exists bool) {
+	v := m.reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReason returns the old "reason" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
+	}
+	return oldValue.Reason, nil
+}
+
+// ResetReason resets all changes to the "reason" field.
+func (m *BillingAppealTicketMutation) ResetReason() {
+	m.reason = nil
+}
+
+// SetPackageJSON sets the "package_json" field.
+func (m *BillingAppealTicketMutation) SetPackageJSON(s string) {
+	m.package_json = &s
+}
+
+// PackageJSON returns the value of the "package_json" field in the mutation.
+func (m *BillingAppealTicketMutation) PackageJSON() (r string, exists bool) {
+	v := m.package_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPackageJSON returns the old "package_json" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldPackageJSON(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPackageJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPackageJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPackageJSON: %w", err)
+	}
+	return oldValue.PackageJSON, nil
+}
+
+// ResetPackageJSON resets all changes to the "package_json" field.
+func (m *BillingAppealTicketMutation) ResetPackageJSON() {
+	m.package_json = nil
+}
+
+// SetPackageHash sets the "package_hash" field.
+func (m *BillingAppealTicketMutation) SetPackageHash(s string) {
+	m.package_hash = &s
+}
+
+// PackageHash returns the value of the "package_hash" field in the mutation.
+func (m *BillingAppealTicketMutation) PackageHash() (r string, exists bool) {
+	v := m.package_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPackageHash returns the old "package_hash" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldPackageHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPackageHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPackageHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPackageHash: %w", err)
+	}
+	return oldValue.PackageHash, nil
+}
+
+// ResetPackageHash resets all changes to the "package_hash" field.
+func (m *BillingAppealTicketMutation) ResetPackageHash() {
+	m.package_hash = nil
+}
+
+// SetHandler sets the "handler" field.
+func (m *BillingAppealTicketMutation) SetHandler(s string) {
+	m.handler = &s
+}
+
+// Handler returns the value of the "handler" field in the mutation.
+func (m *BillingAppealTicketMutation) Handler() (r string, exists bool) {
+	v := m.handler
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHandler returns the old "handler" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldHandler(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHandler is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHandler requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHandler: %w", err)
+	}
+	return oldValue.Handler, nil
+}
+
+// ResetHandler resets all changes to the "handler" field.
+func (m *BillingAppealTicketMutation) ResetHandler() {
+	m.handler = nil
+}
+
+// SetResolution sets the "resolution" field.
+func (m *BillingAppealTicketMutation) SetResolution(s string) {
+	m.resolution = &s
+}
+
+// Resolution returns the value of the "resolution" field in the mutation.
+func (m *BillingAppealTicketMutation) Resolution() (r string, exists bool) {
+	v := m.resolution
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResolution returns the old "resolution" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldResolution(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResolution is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResolution requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResolution: %w", err)
+	}
+	return oldValue.Resolution, nil
+}
+
+// ResetResolution resets all changes to the "resolution" field.
+func (m *BillingAppealTicketMutation) ResetResolution() {
+	m.resolution = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *BillingAppealTicketMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *BillingAppealTicketMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *BillingAppealTicketMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *BillingAppealTicketMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *BillingAppealTicketMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *BillingAppealTicketMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetResolvedAt sets the "resolved_at" field.
+func (m *BillingAppealTicketMutation) SetResolvedAt(t time.Time) {
+	m.resolved_at = &t
+}
+
+// ResolvedAt returns the value of the "resolved_at" field in the mutation.
+func (m *BillingAppealTicketMutation) ResolvedAt() (r time.Time, exists bool) {
+	v := m.resolved_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResolvedAt returns the old "resolved_at" field's value of the BillingAppealTicket entity.
+// If the BillingAppealTicket object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BillingAppealTicketMutation) OldResolvedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResolvedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResolvedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResolvedAt: %w", err)
+	}
+	return oldValue.ResolvedAt, nil
+}
+
+// ClearResolvedAt clears the value of the "resolved_at" field.
+func (m *BillingAppealTicketMutation) ClearResolvedAt() {
+	m.resolved_at = nil
+	m.clearedFields[billingappealticket.FieldResolvedAt] = struct{}{}
+}
+
+// ResolvedAtCleared returns if the "resolved_at" field was cleared in this mutation.
+func (m *BillingAppealTicketMutation) ResolvedAtCleared() bool {
+	_, ok := m.clearedFields[billingappealticket.FieldResolvedAt]
+	return ok
+}
+
+// ResetResolvedAt resets all changes to the "resolved_at" field.
+func (m *BillingAppealTicketMutation) ResetResolvedAt() {
+	m.resolved_at = nil
+	delete(m.clearedFields, billingappealticket.FieldResolvedAt)
+}
+
+// Where appends a list predicates to the BillingAppealTicketMutation builder.
+func (m *BillingAppealTicketMutation) Where(ps ...predicate.BillingAppealTicket) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the BillingAppealTicketMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *BillingAppealTicketMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.BillingAppealTicket, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *BillingAppealTicketMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *BillingAppealTicketMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (BillingAppealTicket).
+func (m *BillingAppealTicketMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *BillingAppealTicketMutation) Fields() []string {
+	fields := make([]string, 0, 14)
+	if m.tenant_id != nil {
+		fields = append(fields, billingappealticket.FieldTenantID)
+	}
+	if m.ticket_no != nil {
+		fields = append(fields, billingappealticket.FieldTicketNo)
+	}
+	if m.lot_id != nil {
+		fields = append(fields, billingappealticket.FieldLotID)
+	}
+	if m.record_id != nil {
+		fields = append(fields, billingappealticket.FieldRecordID)
+	}
+	if m.plate_number != nil {
+		fields = append(fields, billingappealticket.FieldPlateNumber)
+	}
+	if m.status != nil {
+		fields = append(fields, billingappealticket.FieldStatus)
+	}
+	if m.reason != nil {
+		fields = append(fields, billingappealticket.FieldReason)
+	}
+	if m.package_json != nil {
+		fields = append(fields, billingappealticket.FieldPackageJSON)
+	}
+	if m.package_hash != nil {
+		fields = append(fields, billingappealticket.FieldPackageHash)
+	}
+	if m.handler != nil {
+		fields = append(fields, billingappealticket.FieldHandler)
+	}
+	if m.resolution != nil {
+		fields = append(fields, billingappealticket.FieldResolution)
+	}
+	if m.created_at != nil {
+		fields = append(fields, billingappealticket.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, billingappealticket.FieldUpdatedAt)
+	}
+	if m.resolved_at != nil {
+		fields = append(fields, billingappealticket.FieldResolvedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *BillingAppealTicketMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case billingappealticket.FieldTenantID:
+		return m.TenantID()
+	case billingappealticket.FieldTicketNo:
+		return m.TicketNo()
+	case billingappealticket.FieldLotID:
+		return m.LotID()
+	case billingappealticket.FieldRecordID:
+		return m.RecordID()
+	case billingappealticket.FieldPlateNumber:
+		return m.PlateNumber()
+	case billingappealticket.FieldStatus:
+		return m.Status()
+	case billingappealticket.FieldReason:
+		return m.Reason()
+	case billingappealticket.FieldPackageJSON:
+		return m.PackageJSON()
+	case billingappealticket.FieldPackageHash:
+		return m.PackageHash()
+	case billingappealticket.FieldHandler:
+		return m.Handler()
+	case billingappealticket.FieldResolution:
+		return m.Resolution()
+	case billingappealticket.FieldCreatedAt:
+		return m.CreatedAt()
+	case billingappealticket.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case billingappealticket.FieldResolvedAt:
+		return m.ResolvedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BillingAppealTicketMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case billingappealticket.FieldTenantID:
+		return m.OldTenantID(ctx)
+	case billingappealticket.FieldTicketNo:
+		return m.OldTicketNo(ctx)
+	case billingappealticket.FieldLotID:
+		return m.OldLotID(ctx)
+	case billingappealticket.FieldRecordID:
+		return m.OldRecordID(ctx)
+	case billingappealticket.FieldPlateNumber:
+		return m.OldPlateNumber(ctx)
+	case billingappealticket.FieldStatus:
+		return m.OldStatus(ctx)
+	case billingappealticket.FieldReason:
+		return m.OldReason(ctx)
+	case billingappealticket.FieldPackageJSON:
+		return m.OldPackageJSON(ctx)
+	case billingappealticket.FieldPackageHash:
+		return m.OldPackageHash(ctx)
+	case billingappealticket.FieldHandler:
+		return m.OldHandler(ctx)
+	case billingappealticket.FieldResolution:
+		return m.OldResolution(ctx)
+	case billingappealticket.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case billingappealticket.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case billingappealticket.FieldResolvedAt:
+		return m.OldResolvedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown BillingAppealTicket field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BillingAppealTicketMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case billingappealticket.FieldTenantID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTenantID(v)
+		return nil
+	case billingappealticket.FieldTicketNo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTicketNo(v)
+		return nil
+	case billingappealticket.FieldLotID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLotID(v)
+		return nil
+	case billingappealticket.FieldRecordID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRecordID(v)
+		return nil
+	case billingappealticket.FieldPlateNumber:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlateNumber(v)
+		return nil
+	case billingappealticket.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case billingappealticket.FieldReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReason(v)
+		return nil
+	case billingappealticket.FieldPackageJSON:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPackageJSON(v)
+		return nil
+	case billingappealticket.FieldPackageHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPackageHash(v)
+		return nil
+	case billingappealticket.FieldHandler:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHandler(v)
+		return nil
+	case billingappealticket.FieldResolution:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResolution(v)
+		return nil
+	case billingappealticket.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case billingappealticket.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case billingappealticket.FieldResolvedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResolvedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown BillingAppealTicket field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *BillingAppealTicketMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *BillingAppealTicketMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BillingAppealTicketMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown BillingAppealTicket numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *BillingAppealTicketMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(billingappealticket.FieldResolvedAt) {
+		fields = append(fields, billingappealticket.FieldResolvedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *BillingAppealTicketMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *BillingAppealTicketMutation) ClearField(name string) error {
+	switch name {
+	case billingappealticket.FieldResolvedAt:
+		m.ClearResolvedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown BillingAppealTicket nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *BillingAppealTicketMutation) ResetField(name string) error {
+	switch name {
+	case billingappealticket.FieldTenantID:
+		m.ResetTenantID()
+		return nil
+	case billingappealticket.FieldTicketNo:
+		m.ResetTicketNo()
+		return nil
+	case billingappealticket.FieldLotID:
+		m.ResetLotID()
+		return nil
+	case billingappealticket.FieldRecordID:
+		m.ResetRecordID()
+		return nil
+	case billingappealticket.FieldPlateNumber:
+		m.ResetPlateNumber()
+		return nil
+	case billingappealticket.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case billingappealticket.FieldReason:
+		m.ResetReason()
+		return nil
+	case billingappealticket.FieldPackageJSON:
+		m.ResetPackageJSON()
+		return nil
+	case billingappealticket.FieldPackageHash:
+		m.ResetPackageHash()
+		return nil
+	case billingappealticket.FieldHandler:
+		m.ResetHandler()
+		return nil
+	case billingappealticket.FieldResolution:
+		m.ResetResolution()
+		return nil
+	case billingappealticket.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case billingappealticket.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case billingappealticket.FieldResolvedAt:
+		m.ResetResolvedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown BillingAppealTicket field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *BillingAppealTicketMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *BillingAppealTicketMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *BillingAppealTicketMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *BillingAppealTicketMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *BillingAppealTicketMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *BillingAppealTicketMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *BillingAppealTicketMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown BillingAppealTicket unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *BillingAppealTicketMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown BillingAppealTicket edge %s", name)
+}
 
 // BillingAuditLogMutation represents an operation that mutates the BillingAuditLog nodes in the graph.
 type BillingAuditLogMutation struct {

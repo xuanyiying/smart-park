@@ -8,6 +8,57 @@ import (
 )
 
 var (
+	// BillingAppealTicketsColumns holds the columns for the "billing_appeal_tickets" table.
+	BillingAppealTicketsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "tenant_id", Type: field.TypeUUID},
+		{Name: "ticket_no", Type: field.TypeString, Size: 32},
+		{Name: "lot_id", Type: field.TypeUUID},
+		{Name: "record_id", Type: field.TypeString, Size: 128},
+		{Name: "plate_number", Type: field.TypeString, Size: 32},
+		{Name: "status", Type: field.TypeString, Size: 16, Default: "PENDING"},
+		{Name: "reason", Type: field.TypeString, Size: 2147483647},
+		{Name: "package_json", Type: field.TypeString, Size: 2147483647},
+		{Name: "package_hash", Type: field.TypeString, Size: 64},
+		{Name: "handler", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "resolution", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "resolved_at", Type: field.TypeTime, Nullable: true},
+	}
+	// BillingAppealTicketsTable holds the schema information for the "billing_appeal_tickets" table.
+	BillingAppealTicketsTable = &schema.Table{
+		Name:       "billing_appeal_tickets",
+		Columns:    BillingAppealTicketsColumns,
+		PrimaryKey: []*schema.Column{BillingAppealTicketsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "billingappealticket_tenant_id",
+				Unique:  false,
+				Columns: []*schema.Column{BillingAppealTicketsColumns[1]},
+			},
+			{
+				Name:    "idx_appeal_tenant_ticketno",
+				Unique:  true,
+				Columns: []*schema.Column{BillingAppealTicketsColumns[1], BillingAppealTicketsColumns[2]},
+			},
+			{
+				Name:    "idx_appeal_tenant_record",
+				Unique:  false,
+				Columns: []*schema.Column{BillingAppealTicketsColumns[1], BillingAppealTicketsColumns[4]},
+			},
+			{
+				Name:    "idx_appeal_tenant_status_time",
+				Unique:  false,
+				Columns: []*schema.Column{BillingAppealTicketsColumns[1], BillingAppealTicketsColumns[6], BillingAppealTicketsColumns[12]},
+			},
+			{
+				Name:    "idx_appeal_tenant_plate_time",
+				Unique:  false,
+				Columns: []*schema.Column{BillingAppealTicketsColumns[1], BillingAppealTicketsColumns[5], BillingAppealTicketsColumns[12]},
+			},
+		},
+	}
 	// BillingAuditLogsColumns holds the columns for the "billing_audit_logs" table.
 	BillingAuditLogsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -102,6 +153,7 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		BillingAppealTicketsTable,
 		BillingAuditLogsTable,
 		BillingRulesTable,
 	}

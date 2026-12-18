@@ -14,6 +14,7 @@ var ProviderSet = wire.NewSet(
 	NewData,
 	NewBillingRuleRepo,
 	NewAuditLogRepo,
+	NewAppealTicketRepo,
 )
 
 type Data struct {

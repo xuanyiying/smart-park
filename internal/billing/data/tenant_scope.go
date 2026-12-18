@@ -6,7 +6,8 @@ import (
 	"entgo.io/ent"
 	"github.com/google/uuid"
 
-	billingent 	"github.com/xuanyiying/smart-park/internal/billing/data/ent"
+	billingent "github.com/xuanyiying/smart-park/internal/billing/data/ent"
+	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingappealticket"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingauditlog"
 	"github.com/xuanyiying/smart-park/internal/billing/data/ent/billingrule"
 	"github.com/xuanyiying/smart-park/pkg/tenant"
@@ -24,6 +25,8 @@ func TenantScopes() []tenant.ScopeFunc {
 				tq.Where(billingrule.TenantID(tenantID))
 			case *billingent.BillingAuditLogQuery:
 				tq.Where(billingauditlog.TenantID(tenantID))
+			case *billingent.BillingAppealTicketQuery:
+				tq.Where(billingappealticket.TenantID(tenantID))
 			}
 		},
 	}
@@ -31,5 +34,5 @@ func TenantScopes() []tenant.ScopeFunc {
 
 // TenantTypes lists the billing schemas that own a tenant_id column.
 func TenantTypes() []string {
-	return []string{billingent.TypeBillingRule, billingent.TypeBillingAuditLog}
+	return []string{billingent.TypeBillingRule, billingent.TypeBillingAuditLog, billingent.TypeBillingAppealTicket}
 }

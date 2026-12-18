@@ -20,27 +20,43 @@ var _ = binding.EncodeURL
 const _ = http.SupportPackageIsVersion1
 
 const OperationBillingServiceCalculateFee = "/api.billing.v1.BillingService/CalculateFee"
+const OperationBillingServiceCreateAppealTicket = "/api.billing.v1.BillingService/CreateAppealTicket"
 const OperationBillingServiceCreateBillingRule = "/api.billing.v1.BillingService/CreateBillingRule"
 const OperationBillingServiceDeleteBillingRule = "/api.billing.v1.BillingService/DeleteBillingRule"
+const OperationBillingServiceExportAppealPackage = "/api.billing.v1.BillingService/ExportAppealPackage"
+const OperationBillingServiceGetAppealTicket = "/api.billing.v1.BillingService/GetAppealTicket"
 const OperationBillingServiceGetBillDetail = "/api.billing.v1.BillingService/GetBillDetail"
 const OperationBillingServiceGetBillingRules = "/api.billing.v1.BillingService/GetBillingRules"
+const OperationBillingServiceListAppealTickets = "/api.billing.v1.BillingService/ListAppealTickets"
 const OperationBillingServiceListAuditLogs = "/api.billing.v1.BillingService/ListAuditLogs"
 const OperationBillingServiceTestBillingRule = "/api.billing.v1.BillingService/TestBillingRule"
+const OperationBillingServiceUpdateAppealTicketStatus = "/api.billing.v1.BillingService/UpdateAppealTicketStatus"
 const OperationBillingServiceUpdateBillingRule = "/api.billing.v1.BillingService/UpdateBillingRule"
 const OperationBillingServiceVerifyAuditChain = "/api.billing.v1.BillingService/VerifyAuditChain"
 
 type BillingServiceHTTPServer interface {
 	CalculateFee(context.Context, *CalculateFeeRequest) (*CalculateFeeResponse, error)
+	// CreateAppealTicket CreateAppealTicket freezes an audit package for a bill and opens a dispute.
+	CreateAppealTicket(context.Context, *CreateAppealTicketRequest) (*CreateAppealTicketResponse, error)
 	CreateBillingRule(context.Context, *CreateBillingRuleRequest) (*CreateBillingRuleResponse, error)
 	DeleteBillingRule(context.Context, *DeleteBillingRuleRequest) (*DeleteBillingRuleResponse, error)
+	// ExportAppealPackage ExportAppealPackage returns the frozen evidence package plus a seal check
+	// and a ready-to-attach Markdown report (the "one-click export").
+	ExportAppealPackage(context.Context, *ExportAppealPackageRequest) (*ExportAppealPackageResponse, error)
+	// GetAppealTicket GetAppealTicket returns one ticket by its ticket number.
+	GetAppealTicket(context.Context, *GetAppealTicketRequest) (*GetAppealTicketResponse, error)
 	// GetBillDetail GetBillDetail returns the full, immutable audit records for a parking
 	// record id, newest first. Each record carries its own fee breakdown and
 	// rule snapshot, so a past charge stays explainable after rules change.
 	GetBillDetail(context.Context, *GetBillDetailRequest) (*GetBillDetailResponse, error)
 	GetBillingRules(context.Context, *GetBillingRulesRequest) (*GetBillingRulesResponse, error)
+	// ListAppealTickets ListAppealTickets returns a filtered, paginated ticket list.
+	ListAppealTickets(context.Context, *ListAppealTicketsRequest) (*ListAppealTicketsResponse, error)
 	// ListAuditLogs ListAuditLogs returns a filtered, paginated view of the audit log.
 	ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsResponse, error)
 	TestBillingRule(context.Context, *TestBillingRuleRequest) (*TestBillingRuleResponse, error)
+	// UpdateAppealTicketStatus UpdateAppealTicketStatus moves a ticket through its lifecycle.
+	UpdateAppealTicketStatus(context.Context, *UpdateAppealTicketStatusRequest) (*UpdateAppealTicketStatusResponse, error)
 	UpdateBillingRule(context.Context, *UpdateBillingRuleRequest) (*UpdateBillingRuleResponse, error)
 	// VerifyAuditChain VerifyAuditChain checks the tamper-evident hash chain for a parking lot.
 	VerifyAuditChain(context.Context, *VerifyAuditChainRequest) (*VerifyAuditChainResponse, error)
@@ -57,6 +73,11 @@ func RegisterBillingServiceHTTPServer(s *http.Server, srv BillingServiceHTTPServ
 	r.GET("/api/v1/billing/audits/detail", _BillingService_GetBillDetail0_HTTP_Handler(srv))
 	r.GET("/api/v1/admin/billing/audits", _BillingService_ListAuditLogs0_HTTP_Handler(srv))
 	r.GET("/api/v1/admin/billing/audits/verify", _BillingService_VerifyAuditChain0_HTTP_Handler(srv))
+	r.POST("/api/v1/billing/appeals", _BillingService_CreateAppealTicket0_HTTP_Handler(srv))
+	r.GET("/api/v1/billing/appeals/{ticketNo}", _BillingService_GetAppealTicket0_HTTP_Handler(srv))
+	r.GET("/api/v1/admin/billing/appeals", _BillingService_ListAppealTickets0_HTTP_Handler(srv))
+	r.POST("/api/v1/admin/billing/appeals/{ticketNo}/status", _BillingService_UpdateAppealTicketStatus0_HTTP_Handler(srv))
+	r.GET("/api/v1/billing/appeals/{ticketNo}/package", _BillingService_ExportAppealPackage0_HTTP_Handler(srv))
 }
 
 func _BillingService_CalculateFee0_HTTP_Handler(srv BillingServiceHTTPServer) func(ctx http.Context) error {
@@ -248,18 +269,139 @@ func _BillingService_VerifyAuditChain0_HTTP_Handler(srv BillingServiceHTTPServer
 	}
 }
 
+func _BillingService_CreateAppealTicket0_HTTP_Handler(srv BillingServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreateAppealTicketRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationBillingServiceCreateAppealTicket)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateAppealTicket(ctx, req.(*CreateAppealTicketRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*CreateAppealTicketResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _BillingService_GetAppealTicket0_HTTP_Handler(srv BillingServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetAppealTicketRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationBillingServiceGetAppealTicket)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetAppealTicket(ctx, req.(*GetAppealTicketRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GetAppealTicketResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _BillingService_ListAppealTickets0_HTTP_Handler(srv BillingServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListAppealTicketsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationBillingServiceListAppealTickets)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListAppealTickets(ctx, req.(*ListAppealTicketsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListAppealTicketsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _BillingService_UpdateAppealTicketStatus0_HTTP_Handler(srv BillingServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdateAppealTicketStatusRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationBillingServiceUpdateAppealTicketStatus)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateAppealTicketStatus(ctx, req.(*UpdateAppealTicketStatusRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UpdateAppealTicketStatusResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _BillingService_ExportAppealPackage0_HTTP_Handler(srv BillingServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ExportAppealPackageRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationBillingServiceExportAppealPackage)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ExportAppealPackage(ctx, req.(*ExportAppealPackageRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ExportAppealPackageResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 type BillingServiceHTTPClient interface {
 	CalculateFee(ctx context.Context, req *CalculateFeeRequest, opts ...http.CallOption) (rsp *CalculateFeeResponse, err error)
+	// CreateAppealTicket CreateAppealTicket freezes an audit package for a bill and opens a dispute.
+	CreateAppealTicket(ctx context.Context, req *CreateAppealTicketRequest, opts ...http.CallOption) (rsp *CreateAppealTicketResponse, err error)
 	CreateBillingRule(ctx context.Context, req *CreateBillingRuleRequest, opts ...http.CallOption) (rsp *CreateBillingRuleResponse, err error)
 	DeleteBillingRule(ctx context.Context, req *DeleteBillingRuleRequest, opts ...http.CallOption) (rsp *DeleteBillingRuleResponse, err error)
+	// ExportAppealPackage ExportAppealPackage returns the frozen evidence package plus a seal check
+	// and a ready-to-attach Markdown report (the "one-click export").
+	ExportAppealPackage(ctx context.Context, req *ExportAppealPackageRequest, opts ...http.CallOption) (rsp *ExportAppealPackageResponse, err error)
+	// GetAppealTicket GetAppealTicket returns one ticket by its ticket number.
+	GetAppealTicket(ctx context.Context, req *GetAppealTicketRequest, opts ...http.CallOption) (rsp *GetAppealTicketResponse, err error)
 	// GetBillDetail GetBillDetail returns the full, immutable audit records for a parking
 	// record id, newest first. Each record carries its own fee breakdown and
 	// rule snapshot, so a past charge stays explainable after rules change.
 	GetBillDetail(ctx context.Context, req *GetBillDetailRequest, opts ...http.CallOption) (rsp *GetBillDetailResponse, err error)
 	GetBillingRules(ctx context.Context, req *GetBillingRulesRequest, opts ...http.CallOption) (rsp *GetBillingRulesResponse, err error)
+	// ListAppealTickets ListAppealTickets returns a filtered, paginated ticket list.
+	ListAppealTickets(ctx context.Context, req *ListAppealTicketsRequest, opts ...http.CallOption) (rsp *ListAppealTicketsResponse, err error)
 	// ListAuditLogs ListAuditLogs returns a filtered, paginated view of the audit log.
 	ListAuditLogs(ctx context.Context, req *ListAuditLogsRequest, opts ...http.CallOption) (rsp *ListAuditLogsResponse, err error)
 	TestBillingRule(ctx context.Context, req *TestBillingRuleRequest, opts ...http.CallOption) (rsp *TestBillingRuleResponse, err error)
+	// UpdateAppealTicketStatus UpdateAppealTicketStatus moves a ticket through its lifecycle.
+	UpdateAppealTicketStatus(ctx context.Context, req *UpdateAppealTicketStatusRequest, opts ...http.CallOption) (rsp *UpdateAppealTicketStatusResponse, err error)
 	UpdateBillingRule(ctx context.Context, req *UpdateBillingRuleRequest, opts ...http.CallOption) (rsp *UpdateBillingRuleResponse, err error)
 	// VerifyAuditChain VerifyAuditChain checks the tamper-evident hash chain for a parking lot.
 	VerifyAuditChain(ctx context.Context, req *VerifyAuditChainRequest, opts ...http.CallOption) (rsp *VerifyAuditChainResponse, err error)
@@ -278,6 +420,20 @@ func (c *BillingServiceHTTPClientImpl) CalculateFee(ctx context.Context, in *Cal
 	pattern := "/api/v1/billing/calculate"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationBillingServiceCalculateFee))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateAppealTicket CreateAppealTicket freezes an audit package for a bill and opens a dispute.
+func (c *BillingServiceHTTPClientImpl) CreateAppealTicket(ctx context.Context, in *CreateAppealTicketRequest, opts ...http.CallOption) (*CreateAppealTicketResponse, error) {
+	var out CreateAppealTicketResponse
+	pattern := "/api/v1/billing/appeals"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationBillingServiceCreateAppealTicket))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -306,6 +462,35 @@ func (c *BillingServiceHTTPClientImpl) DeleteBillingRule(ctx context.Context, in
 	opts = append(opts, http.Operation(OperationBillingServiceDeleteBillingRule))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ExportAppealPackage ExportAppealPackage returns the frozen evidence package plus a seal check
+// and a ready-to-attach Markdown report (the "one-click export").
+func (c *BillingServiceHTTPClientImpl) ExportAppealPackage(ctx context.Context, in *ExportAppealPackageRequest, opts ...http.CallOption) (*ExportAppealPackageResponse, error) {
+	var out ExportAppealPackageResponse
+	pattern := "/api/v1/billing/appeals/{ticketNo}/package"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationBillingServiceExportAppealPackage))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetAppealTicket GetAppealTicket returns one ticket by its ticket number.
+func (c *BillingServiceHTTPClientImpl) GetAppealTicket(ctx context.Context, in *GetAppealTicketRequest, opts ...http.CallOption) (*GetAppealTicketResponse, error) {
+	var out GetAppealTicketResponse
+	pattern := "/api/v1/billing/appeals/{ticketNo}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationBillingServiceGetAppealTicket))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -341,6 +526,20 @@ func (c *BillingServiceHTTPClientImpl) GetBillingRules(ctx context.Context, in *
 	return &out, nil
 }
 
+// ListAppealTickets ListAppealTickets returns a filtered, paginated ticket list.
+func (c *BillingServiceHTTPClientImpl) ListAppealTickets(ctx context.Context, in *ListAppealTicketsRequest, opts ...http.CallOption) (*ListAppealTicketsResponse, error) {
+	var out ListAppealTicketsResponse
+	pattern := "/api/v1/admin/billing/appeals"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationBillingServiceListAppealTickets))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ListAuditLogs ListAuditLogs returns a filtered, paginated view of the audit log.
 func (c *BillingServiceHTTPClientImpl) ListAuditLogs(ctx context.Context, in *ListAuditLogsRequest, opts ...http.CallOption) (*ListAuditLogsResponse, error) {
 	var out ListAuditLogsResponse
@@ -360,6 +559,20 @@ func (c *BillingServiceHTTPClientImpl) TestBillingRule(ctx context.Context, in *
 	pattern := "/api/v1/admin/billing/rules/test"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationBillingServiceTestBillingRule))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateAppealTicketStatus UpdateAppealTicketStatus moves a ticket through its lifecycle.
+func (c *BillingServiceHTTPClientImpl) UpdateAppealTicketStatus(ctx context.Context, in *UpdateAppealTicketStatusRequest, opts ...http.CallOption) (*UpdateAppealTicketStatusResponse, error) {
+	var out UpdateAppealTicketStatusResponse
+	pattern := "/api/v1/admin/billing/appeals/{ticketNo}/status"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationBillingServiceUpdateAppealTicketStatus))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

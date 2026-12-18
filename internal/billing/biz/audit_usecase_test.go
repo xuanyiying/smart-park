@@ -16,7 +16,7 @@ import (
 // ---- fake audit repo -------------------------------------------------------
 
 type fakeAuditRepo struct {
-	records []*AuditLog
+	records   []*AuditLog
 	createErr error
 }
 
@@ -88,7 +88,7 @@ func (f *fakeLockRepo) ExtendLock(ctx context.Context, key, owner string, ttl ti
 	return nil
 }
 func (f *fakeLockRepo) GetLockOwner(ctx context.Context, key string) (string, error) { return "", nil }
-func (f *fakeLockRepo) IsLocked(ctx context.Context, key string) (bool, error)      { return false, nil }
+func (f *fakeLockRepo) IsLocked(ctx context.Context, key string) (bool, error)       { return false, nil }
 func (f *fakeLockRepo) TryLockWithRetry(ctx context.Context, key, owner string, ttl time.Duration, maxRetries int, interval time.Duration) (bool, error) {
 	return true, nil
 }

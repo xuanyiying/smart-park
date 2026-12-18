@@ -12,6 +12,8 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
+	// BillingAppealTicket is the client for interacting with the BillingAppealTicket builders.
+	BillingAppealTicket *BillingAppealTicketClient
 	// BillingAuditLog is the client for interacting with the BillingAuditLog builders.
 	BillingAuditLog *BillingAuditLogClient
 	// BillingRule is the client for interacting with the BillingRule builders.
@@ -147,6 +149,7 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
+	tx.BillingAppealTicket = NewBillingAppealTicketClient(tx.config)
 	tx.BillingAuditLog = NewBillingAuditLogClient(tx.config)
 	tx.BillingRule = NewBillingRuleClient(tx.config)
 }
@@ -158,7 +161,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: BillingAuditLog.QueryXXX(), the query will be executed
+// applies a query, for example: BillingAppealTicket.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

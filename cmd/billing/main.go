@@ -121,6 +121,7 @@ func main() {
 	// Initialize repositories
 	billingRepo := data.NewBillingRuleRepo(dataLayer)
 	auditRepo := data.NewAuditLogRepo(dataLayer)
+	appealRepo := data.NewAppealTicketRepo(dataLayer)
 
 	// Redis-backed distributed lock serializes the per-lot audit hash chain.
 	// A Redis outage degrades gracefully: auditing is disabled rather than
@@ -173,8 +174,12 @@ func main() {
 		biz.WithAudit(auditRepo, auditLock),
 	)
 
+	// The appeal workflow reuses the audit repository to build frozen evidence
+	// packages. It is available whenever auditing is enabled.
+	appealUseCase := biz.NewAppealUseCase(auditRepo, appealRepo, logger)
+
 	// Initialize gRPC service
-	billingSvc := service.NewBillingService(billingUseCase, logger)
+	billingSvc := service.NewBillingService(billingUseCase, logger, service.WithAppeal(appealUseCase))
 
 	// Create gRPC server
 	gs := grpc.NewServer(

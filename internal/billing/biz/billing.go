@@ -30,12 +30,12 @@ type Condition struct {
 
 // Action represents a parsed billing action.
 type Action struct {
-	Type    string  `json:"type"`
-	Amount  float64 `json:"amount,omitempty"`
-	Percent float64 `json:"percent,omitempty"`
-	Unit    string  `json:"unit,omitempty"`
-	Ceil    float64 `json:"ceil,omitempty"`
-	Cap     float64 `json:"cap,omitempty"`
+	Type    string      `json:"type"`
+	Amount  float64     `json:"amount,omitempty"`
+	Percent float64     `json:"percent,omitempty"`
+	Unit    string      `json:"unit,omitempty"`
+	Ceil    float64     `json:"ceil,omitempty"`
+	Cap     float64     `json:"cap,omitempty"`
 	Value   interface{} `json:"value,omitempty"`
 }
 

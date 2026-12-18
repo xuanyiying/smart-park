@@ -17,16 +17,33 @@ import (
 type BillingService struct {
 	v1.UnimplementedBillingServiceServer
 
-	uc  *biz.BillingUseCase
-	log *log.Helper
+	uc       *biz.BillingUseCase
+	appealUC *biz.AppealUseCase
+	log      *log.Helper
+}
+
+// BillingServiceOption configures optional BillingService dependencies.
+type BillingServiceOption func(*BillingService)
+
+// WithAppeal enables appeal-ticket endpoints on the service.
+func WithAppeal(appealUC *biz.AppealUseCase) BillingServiceOption {
+	return func(s *BillingService) {
+		if appealUC != nil {
+			s.appealUC = appealUC
+		}
+	}
 }
 
 // NewBillingService creates a new BillingService.
-func NewBillingService(uc *biz.BillingUseCase, logger log.Logger) *BillingService {
-	return &BillingService{
+func NewBillingService(uc *biz.BillingUseCase, logger log.Logger, opts ...BillingServiceOption) *BillingService {
+	s := &BillingService{
 		uc:  uc,
 		log: log.NewHelper(logger),
 	}
+	for _, opt := range opts {
+		opt(s)
+	}
+	return s
 }
 
 // CalculateFee handles calculate fee request.
